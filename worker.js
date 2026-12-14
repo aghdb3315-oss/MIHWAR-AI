@@ -1,5 +1,5 @@
 
-const MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const MODEL = const MODEL = "@cf/meta/llama-3.2-3b-instruct";
 
 const SYSTEM_PROMPT = `
 أنت MIHWAR CORE، المساعد المركزي لمنظومة MIHWAR AI.
