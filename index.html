@@ -669,28 +669,81 @@ footer {
 </footer>
 
 <script>
+ 
 const form = document.getElementById("chatForm");
 const input = document.getElementById("question");
 const response = document.getElementById("response");
+const sendButton = form.querySelector('button[type="submit"]');
 
-form.addEventListener("submit", function(e) {
+const messages = [];
+
+form.addEventListener("submit", async function (e) {
   e.preventDefault();
 
-  if (!input.value.trim()) return;
+  const question = input.value.trim();
+  if (!question) return;
+
+  messages.push({
+    role: "user",
+    content: question
+  });
 
   response.style.display = "block";
-  response.textContent =
-    "تم استقبال رسالتك بنجاح. محرك الذكاء الاصطناعي لم يتم ربطه بعد.";
+  response.textContent = "MIHWAR يفكر الآن...";
 
-  input.value = "";
+  input.disabled = true;
+  sendButton.disabled = true;
+
+  try {
+    const result = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        messages: messages
+      })
+    });
+
+    const data = await result.json();
+
+    if (!result.ok) {
+      throw new Error(
+        data.error || "تعذر الاتصال بمحرك الذكاء الاصطناعي."
+      );
+    }
+
+    if (!data.answer) {
+      throw new Error("لم يصل رد من محرك الذكاء الاصطناعي.");
+    }
+
+    messages.push({
+      role: "assistant",
+      content: data.answer
+    });
+
+    response.textContent = data.answer;
+    input.value = "";
+
+  } catch (error) {
+    messages.pop();
+    response.textContent =
+      "تعذر الحصول على الرد: " + error.message;
+
+  } finally {
+    input.disabled = false;
+    sendButton.disabled = false;
+    input.focus();
+  }
 });
 
-document.querySelectorAll(".service").forEach(function(card) {
-  card.addEventListener("click", function() {
+document.querySelectorAll(".service").forEach(function (card) {
+  card.addEventListener("click", function () {
     input.value = "أريد المساعدة في " + card.dataset.task;
     input.focus();
   });
 });
+
 </script>
 
 </body>
