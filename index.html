@@ -1,1616 +1,212 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#080d19">
-  <meta name="description" content="MIHWAR AI - منظومة مِحور للذكاء الاصطناعي">
+  <meta name="description" content="MIHWAR AI — مِحور البحري، واجهة تفاعلية للذكاء الاصطناعي">
   <title>MIHWAR AI | مِحور البحري</title>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
   <style>
-    :root {
-      --bg: #080d19;
-      --panel: #101a2b;
-      --panel2: #142137;
-      --gold: #d6ad59;
-      --gold-light: #f3d58e;
-      --silver: #c9d3df;
-      --text: #f3f5f8;
-      --muted: #8e9bad;
-      --border: rgba(214,173,89,.22);
-      --blue: #5ebdff;
-      --danger: #ff7373;
-      --success: #68d6a2;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background:
-        radial-gradient(ellipse at 50% 0%, rgba(34,70,112,.23), transparent 55%),
-        var(--bg);
-      color: var(--text);
-      font-family: "Cairo", sans-serif;
-      overflow-x: hidden;
-    }
-
-    button, textarea {
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 600px;
-      min-height: 100dvh;
-      margin: auto;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(180deg, rgba(12,20,35,.96), rgba(8,13,25,.99));
-    }
-
-    .topbar {
-      height: 66px;
-      padding: 0 17px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border);
-      background: rgba(9,15,28,.88);
-      backdrop-filter: blur(16px);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-mark {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      color: var(--gold-light);
-      font-size: 21px;
-      border: 1px solid var(--border);
-      background: linear-gradient(145deg,#1d2d47,#0b1220);
-      box-shadow: 0 0 18px rgba(214,173,89,.09);
-    }
-
-    .brand-name {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 1px;
-    }
-
-    .brand-sub {
-      color: var(--muted);
-      font-size: 10px;
-      margin-top: -4px;
-    }
-
-    .icon-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
-      border: 1px solid var(--border);
-      color: var(--silver);
-      background: rgba(255,255,255,.035);
-      font-size: 20px;
-    }
-
-    .icon-btn:active, .action-btn:active {
-      transform: scale(.96);
-    }
-
-    .main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      padding: 0 15px 18px;
-    }
-
-    .hero {
-      text-align: center;
-      padding-top: 13px;
-    }
-
-    .hero-label {
-      color: var(--gold);
-      font-size: 11px;
-      letter-spacing: 3px;
-      font-weight: 700;
-    }
-
-    .hero h1 {
-      font-size: 24px;
-      margin: 3px 0 0;
-      font-weight: 800;
-      background: linear-gradient(90deg,#fff,#e7c77e,#aebdce);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .hero p {
-      color: var(--muted);
-      font-size: 12px;
-      margin: 0;
-    }
-
-    .avatar-wrap {
-      width: 100%;
-      height: 300px;
-      max-height: 38vh;
-      min-height: 240px;
-      position: relative;
-      margin: 2px auto 0;
-      overflow: hidden;
-      isolation: isolate;
-    }
-
-    #robotCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      touch-action: pan-y;
-    }
-
-    .avatar-fallback {
-      position: absolute;
-      inset: 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-    }
-
-    .fallback-robot {
-      width: 170px;
-      height: 190px;
-      border-radius: 48% 48% 38% 38%;
-      border: 3px solid #b8c7d8;
-      background: linear-gradient(145deg,#dce5ed,#66788e 50%,#1a2b43);
-      box-shadow: 0 0 35px rgba(94,189,255,.25), inset 0 -15px 25px #17243b;
-      position: relative;
-    }
-
-    .fallback-robot::before {
-      content: "";
-      position: absolute;
-      width: 112px;
-      height: 42px;
-      border-radius: 25px;
-      background: #091526;
-      border: 2px solid var(--gold);
-      top: 62px;
-      left: 26px;
-      box-shadow: 0 0 15px rgba(94,189,255,.35);
-    }
-
-    .fallback-robot::after {
-      content: "●     ●";
-      position: absolute;
-      top: 72px;
-      left: 49px;
-      color: #68c9ff;
-      font-size: 17px;
-      letter-spacing: 8px;
-    }
-
-    .fallback-mouth {
-      position: absolute;
-      width: 34px;
-      height: 7px;
-      border-radius: 10px;
-      background: #14243a;
-      border: 1px solid var(--gold);
-      top: 126px;
-      left: 66px;
-    }
-
-    .avatar-glow {
-      position: absolute;
-      width: 240px;
-      height: 50px;
-      bottom: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: radial-gradient(ellipse,rgba(71,144,206,.23),transparent 70%);
-      pointer-events: none;
-      z-index: -1;
-    }
-
-    .status-line {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-top: -3px;
-      color: var(--gold-light);
-      font-size: 12px;
-    }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 10px var(--success);
-    }
-
-    .status-dot.listening {
-      background: var(--blue);
-      box-shadow: 0 0 10px var(--blue);
-      animation: pulse 1s infinite;
-    }
-
-    .status-dot.thinking {
-      background: var(--gold);
-      box-shadow: 0 0 10px var(--gold);
-      animation: pulse .7s infinite;
-    }
-
-    .status-dot.speaking {
-      background: #b68aff;
-      box-shadow: 0 0 10px #b68aff;
-      animation: pulse .35s infinite;
-    }
-
-    @keyframes pulse {
-      50% { opacity: .35; transform: scale(.75); }
-    }
-
-    .voice-controls {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin: 13px 0 15px;
-    }
-
-    .action-btn {
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 9px 15px;
-      color: var(--silver);
-      background: linear-gradient(145deg,#17243a,#0e1727);
-      font-size: 12px;
-      font-weight: 700;
-      transition: .2s;
-    }
-
-    .action-btn.primary {
-      color: #111827;
-      background: linear-gradient(135deg,#f1d48c,#b78b3d);
-      border: none;
-    }
-
-    .action-btn.active {
-      border-color: var(--blue);
-      color: var(--blue);
-      box-shadow: 0 0 12px rgba(94,189,255,.15);
-    }
-
-    .section-title {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 4px 2px 9px;
-      color: var(--silver);
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .section-title span:last-child {
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 400;
-    }
-
-    .domains {
-      display: grid;
-      grid-template-columns: repeat(4,1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .domain {
-      min-height: 67px;
-      padding: 8px 3px;
-      border-radius: 13px;
-      border: 1px solid rgba(201,211,223,.11);
-      background: linear-gradient(145deg,rgba(24,39,61,.9),rgba(12,20,34,.9));
-      color: var(--silver);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-size: 10px;
-      transition: .2s;
-    }
-
-    .domain:active {
-      border-color: var(--gold);
-      background: #1a2a42;
-    }
-
-    .domain-icon {
-      font-size: 19px;
-      color: var(--gold-light);
-    }
-
-    .chat-area {
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      background: rgba(16,26,43,.88);
-      overflow: hidden;
-      margin-top: 2px;
-    }
-
-    .chat-heading {
-      padding: 10px 13px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid rgba(255,255,255,.06);
-      color: var(--gold-light);
-      font-size: 12px;
-    }
-
-    .chat-heading small {
-      color: var(--muted);
-      font-size: 10px;
-    }
-
-    .messages {
-      max-height: 260px;
-      min-height: 82px;
-      overflow-y: auto;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      scroll-behavior: smooth;
-    }
-
-    .welcome-message {
-      color: var(--muted);
-      font-size: 12px;
-      text-align: center;
-      padding: 15px 4px;
-      line-height: 1.9;
-    }
-
-    .message {
-      max-width: 90%;
-      padding: 10px 12px;
-      border-radius: 13px;
-      font-size: 12px;
-      line-height: 1.9;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    .message.user {
-      align-self: flex-start;
-      background: #203653;
-      color: #f2f6fb;
-      border-bottom-right-radius: 4px;
-    }
-
-    .message.assistant {
-      align-self: flex-end;
-      background: #17263b;
-      color: var(--silver);
-      border: 1px solid rgba(214,173,89,.14);
-      border-bottom-left-radius: 4px;
-    }
-
-    .message.error {
-      border-color: rgba(255,115,115,.4);
-      color: #ffaaaa;
-    }
-
-    .typing {
-      color: var(--gold);
-      font-size: 11px;
-      padding: 3px 8px;
-    }
-
-    .composer {
-      display: flex;
-      align-items: flex-end;
-      gap: 8px;
-      padding: 10px;
-      border-top: 1px solid rgba(255,255,255,.06);
-    }
-
-    .composer textarea {
-      flex: 1;
-      resize: none;
-      min-height: 43px;
-      max-height: 120px;
-      border: 1px solid rgba(201,211,223,.15);
-      outline: none;
-      border-radius: 12px;
-      background: #0a1424;
-      color: white;
-      padding: 10px 12px;
-      font-size: 12px;
-      line-height: 1.7;
-    }
-
-    .composer textarea:focus {
-      border-color: var(--gold);
-    }
-
-    .composer textarea::placeholder {
-      color: #738197;
-    }
-
-    .send-btn {
-      width: 44px;
-      height: 44px;
-      flex-shrink: 0;
-      border: 0;
-      border-radius: 12px;
-      color: #101827;
-      background: linear-gradient(135deg,#f1d48c,#b78b3d);
-      font-size: 19px;
-      font-weight: 800;
-    }
-
-    .send-btn:disabled {
-      opacity: .45;
-      cursor: not-allowed;
-    }
-
-    .footer {
-      text-align: center;
-      color: #68778c;
-      font-size: 9px;
-      padding: 14px 5px 4px;
-    }
-
-    .footer strong {
-      color: var(--gold);
-    }
-
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,.62);
-      z-index: 39;
-      display: none;
-    }
-
-    .drawer-backdrop.open {
-      display: block;
-    }
-
-    .drawer {
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      right: 0;
-      width: min(310px,85vw);
-      z-index: 40;
-      background: #0e192b;
-      border-left: 1px solid var(--border);
-      padding: 20px 15px;
-      transform: translateX(105%);
-      transition: transform .25s ease;
-      overflow-y: auto;
-    }
-
-    .drawer.open {
-      transform: translateX(0);
-    }
-
-    .drawer-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 15px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .drawer-head h2 {
-      color: var(--gold-light);
-      font-size: 17px;
-      margin: 0;
-    }
-
-    .drawer-action {
-      width: 100%;
-      text-align: right;
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 11px;
-      padding: 12px;
-      margin-top: 10px;
-      background: #142239;
-      color: var(--silver);
-      font-size: 12px;
-    }
-
-    .history-title {
-      color: var(--muted);
-      font-size: 11px;
-      margin-top: 22px;
-    }
-
-    .history-item {
-      width: 100%;
-      text-align: right;
-      color: var(--silver);
-      background: transparent;
-      border: 0;
-      border-bottom: 1px solid rgba(255,255,255,.06);
-      padding: 12px 4px;
-      font-size: 11px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .about-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: #080d19;
-      display: none;
-      overflow-y: auto;
-      padding: 24px 20px;
-    }
-
-    .about-screen.open {
-      display: block;
-    }
-
-    .about-card {
-      max-width: 520px;
-      margin: 35px auto;
-      padding: 25px 20px;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      background: linear-gradient(145deg,#142239,#0b1322);
-      text-align: center;
-    }
-
-    .about-logo {
-      font-size: 35px;
-      color: var(--gold);
-    }
-
-    .about-card h2 {
-      color: var(--gold-light);
-      margin: 8px 0;
-    }
-
-    .about-card p {
-      color: var(--silver);
-      font-size: 13px;
-      line-height: 2.1;
-    }
-
-    .founder-statement {
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 14px;
-      color: var(--gold-light) !important;
-      margin: 20px 0;
-      background: rgba(214,173,89,.05);
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    @media (max-width: 370px) {
-      .avatar-wrap {
-        height: 245px;
-      }
-      .domains {
-        gap: 5px;
-      }
-      .domain {
-        font-size: 9px;
-      }
-      .voice-controls {
-        gap: 6px;
-      }
-      .action-btn {
-        padding: 8px 10px;
-        font-size: 11px;
-      }
-    }
-
-    @media (min-height: 850px) {
-      .avatar-wrap {
-        height: 340px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: .01ms !important;
-        transition-duration: .01ms !important;
-      }
-    }
+    :root{--bg:#070c17;--panel:#101b2d;--panel2:#14243a;--gold:#d6ad59;--gold2:#f4d995;--silver:#d1dbe6;--muted:#93a2b6;--blue:#55bfff;--green:#6ce0aa;--border:rgba(214,173,89,.24)}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 10%,#17365b 0,transparent 48%),#070c17;color:#f4f6fa;font-family:Cairo,sans-serif}
+    button,textarea{font:inherit}button{cursor:pointer}
+    .app{max-width:760px;min-height:100dvh;margin:auto;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(8,15,29,.84),rgba(7,12,23,.98));overflow:hidden}
+    .topbar{height:66px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:rgba(7,13,25,.88);backdrop-filter:blur(15px);position:sticky;top:0;z-index:10}
+    .brand{display:flex;align-items:center;gap:10px}.brand-mark{width:39px;height:39px;border:1px solid var(--border);border-radius:12px;display:grid;place-items:center;color:var(--gold2);font-size:22px;background:linear-gradient(145deg,#263b59,#0b1425);font-weight:800}
+    .brand-name{font-size:16px;font-weight:800;letter-spacing:1px}.brand-sub{font-size:9px;color:var(--muted);margin-top:-5px;letter-spacing:1.5px}
+    .icon-btn{width:42px;height:42px;border:1px solid var(--border);border-radius:13px;background:#ffffff08;color:var(--silver);font-size:20px}
+    main{padding:0 15px 20px;flex:1}.hero{text-align:center;padding:14px 0 0}.eyebrow{font-size:10px;letter-spacing:3px;color:var(--gold);font-weight:800}.hero h1{font-size:27px;margin:0;background:linear-gradient(90deg,#fff,#f1d48c,#b7c7d9);color:transparent;background-clip:text}.hero p{font-size:12px;color:var(--muted);margin:0}
+    .stage{height:390px;min-height:300px;max-height:52vh;position:relative;margin:8px -15px 0;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#081a32aa,#07101dcc),radial-gradient(ellipse at 50% 50%,#15518b 0,transparent 60%)}
+    .sanaa-bg{position:absolute;inset:0;z-index:-2;opacity:.92;background:linear-gradient(180deg,transparent 35%,#07101d 100%),radial-gradient(ellipse at 50% 38%,#1b70b9aa,transparent 53%)}
+    .sanaa-bg svg{width:100%;height:100%;display:block}
+    .stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#07101d88,transparent 25%,transparent 75%,#07101d88);z-index:1}
+    #robotCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;touch-action:pan-y}
+    .stage-caption{position:absolute;bottom:13px;right:0;left:0;text-align:center;z-index:3;color:#f2d58f;font-size:10px;letter-spacing:2px;text-shadow:0 2px 8px #000}
+    .status{display:flex;align-items:center;justify-content:center;gap:8px;margin:7px 0;color:var(--gold2);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}.dot.listening{background:var(--blue);box-shadow:0 0 10px var(--blue);animation:pulse .8s infinite}.dot.thinking{background:var(--gold);animation:pulse .7s infinite}.dot.speaking{background:#bd8cff;box-shadow:0 0 10px #bd8cff;animation:pulse .35s infinite}@keyframes pulse{50%{opacity:.35;transform:scale(.7)}}
+    .intro{padding:13px 15px;margin:8px 0 13px;border:1px solid var(--border);border-radius:15px;background:linear-gradient(120deg,#172943dd,#0c1729dd);text-align:center;line-height:1.9;font-size:13px;color:var(--silver)}.intro strong{color:var(--gold2)}
+    .controls{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px 0 18px}.action{border:1px solid var(--border);border-radius:12px;padding:9px 13px;background:linear-gradient(145deg,#1b2b43,#0d1829);color:var(--silver);font-size:11px;font-weight:700}.action.primary{background:linear-gradient(135deg,#f4d995,#b88c43);color:#111827;border:0}.action.active{border-color:var(--blue);color:var(--blue)}
+    .section-title{display:flex;justify-content:space-between;margin:8px 2px;color:var(--silver);font-size:12px;font-weight:700}.section-title small{color:var(--muted);font-weight:400}
+    .domains{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}.domain{min-height:66px;border:1px solid #cbd6e51c;border-radius:13px;background:linear-gradient(145deg,#1a2c45,#0d192b);color:var(--silver);font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.domain b{font-size:20px;color:var(--gold2);font-weight:500}
+    .chat{border:1px solid var(--border);border-radius:17px;background:#101b2de8;overflow:hidden}.chat-head{padding:10px 13px;display:flex;justify-content:space-between;border-bottom:1px solid #ffffff10;color:var(--gold2);font-size:12px}.chat-head small{color:var(--muted)}.messages{height:230px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px}.message{max-width:91%;padding:9px 12px;border-radius:13px;font-size:12px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}.assistant{align-self:flex-end;background:#192a42;border:1px solid #d6ad5926;color:var(--silver);border-bottom-left-radius:4px}.user{align-self:flex-start;background:#234366;color:#fff;border-bottom-right-radius:4px}.error{color:#ffb1b1;border-color:#ff737355}.typing{color:var(--gold2);font-size:11px;padding:4px}
+    .composer{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid #ffffff10}.composer textarea{flex:1;resize:none;min-height:43px;max-height:115px;border:1px solid #cbd6e526;border-radius:12px;background:#091426;color:white;padding:9px 11px;outline:none;font-size:12px;line-height:1.7}.composer textarea:focus{border-color:var(--gold)}.send{width:45px;height:44px;border:0;border-radius:12px;background:linear-gradient(135deg,#f4d995,#b88c43);font-size:19px;color:#101827}.send:disabled{opacity:.45}
+    footer{text-align:center;color:#718198;font-size:9px;padding:15px 4px 5px}footer strong{color:var(--gold)}
+    .note{font-size:10px;color:var(--muted);text-align:center;line-height:1.8;margin:9px 5px}
+    .drawer-bg{position:fixed;inset:0;background:#0009;z-index:19;display:none}.drawer-bg.open{display:block}.drawer{position:fixed;z-index:20;right:0;top:0;bottom:0;width:min(310px,85vw);background:#0d192b;border-left:1px solid var(--border);padding:18px;transform:translateX(105%);transition:.25s;overflow:auto}.drawer.open{transform:translateX(0)}.drawer h2{color:var(--gold2);font-size:17px}.drawer button.item{display:block;width:100%;text-align:right;padding:12px;margin-top:8px;border:1px solid #ffffff12;border-radius:10px;background:#172840;color:var(--silver);font-size:12px}.history-item{width:100%;text-align:right;padding:10px 3px;border:0;border-bottom:1px solid #ffffff12;background:none;color:var(--silver);font-size:11px}
+    @media(max-width:390px){.stage{height:330px}.domains{gap:5px}.domain{font-size:9px}.action{padding:8px 9px;font-size:10px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
   </style>
 </head>
-
 <body>
-  <div class="app">
-    <header class="topbar">
-      <button class="icon-btn" id="menuButton" aria-label="فتح القائمة">☰</button>
+<div class="app">
+  <header class="topbar">
+    <button class="icon-btn" id="menuButton" aria-label="القائمة">☰</button>
+    <div class="brand"><div class="brand-mark">م</div><div><div class="brand-name">MIHWAR AI</div><div class="brand-sub">INTELLIGENCE SYSTEM</div></div></div>
+    <button class="icon-btn" id="newChatButton" aria-label="محادثة جديدة">＋</button>
+  </header>
 
-      <div class="brand">
-        <div class="brand-mark">م</div>
-        <div>
-          <div class="brand-name">MIHWAR AI</div>
-          <div class="brand-sub">INTELLIGENCE SYSTEM</div>
-        </div>
+  <main>
+    <section class="hero"><div class="eyebrow">MIHWAR CORE</div><h1>مِحور البحري</h1><p>ذكاء واحد، إمكانيات بلا حدود</p></section>
+
+    <section class="stage" aria-label="شخصية مِحور ثلاثية الأبعاد">
+      <div class="sanaa-bg" aria-hidden="true">
+        <svg viewBox="0 0 900 440" preserveAspectRatio="xMidYMax slice">
+          <defs>
+            <linearGradient id="tower" x2="0" y2="1"><stop stop-color="#d9b77c"/><stop offset="1" stop-color="#75563e"/></linearGradient>
+            <pattern id="windows" width="32" height="38" patternUnits="userSpaceOnUse"><path d="M10 33V12Q16 1 22 12V33Z" fill="#182b43" stroke="#edce91" stroke-width="2"/><path d="M16 7V33" stroke="#edce91" stroke-width="1"/></pattern>
+          </defs>
+          <circle cx="450" cy="160" r="155" fill="#1769a8" opacity=".12"/>
+          <g fill="url(#tower)" stroke="#e6c58d" stroke-width="2">
+            <path d="M0 440V210h65v-75h22v75h56v-95h25v95h50v230Z"/>
+            <path d="M210 440V185h54v-42h18v42h42v-88h25v88h44v255Z"/>
+            <path d="M580 440V205h50v-70h22v70h42v-110h25v110h40v-75h23v75h58v235Z"/>
+            <path d="M780 440V170h45v-60h20v60h55v270Z"/>
+          </g>
+          <g fill="url(#windows)" opacity=".95">
+            <path d="M0 210h198v230H0Z"/><path d="M210 185h183v255H210Z"/><path d="M580 205h320v235H580Z"/>
+          </g>
+          <g fill="none" stroke="#f1d49a" opacity=".65" stroke-width="3">
+            <path d="M0 210h198M210 185h183M580 205h320"/>
+            <path d="M32 245h130M240 220h125M620 240h230"/>
+          </g>
+          <path d="M0 405Q200 385 400 410T900 400V440H0Z" fill="#101b27"/>
+        </svg>
       </div>
+      <canvas id="robotCanvas"></canvas>
+      <div class="stage-caption">MIHWAR ALBAHRI · صنعاء القديمة</div>
+    </section>
 
-      <button class="icon-btn" id="newChatButton" aria-label="محادثة جديدة">＋</button>
-    </header>
+    <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">مِحور جاهز للمحادثة</span></div>
+    <div class="intro"><strong>مرحباً بك، معك مِحور البحري.</strong><br>مِحور هو وجه المنظومة، وبشار البحري هو مؤسسها.</div>
 
-    <main class="main">
-      <section class="hero">
-        <div class="hero-label">MIHWAR CORE</div>
-        <h1>مِحور البحري</h1>
-        <p>ذكاء واحد، إمكانيات بلا حدود</p>
-      </section>
-
-      <section class="avatar-wrap" aria-label="شخصية مِحور ثلاثية الأبعاد">
-        <canvas id="robotCanvas"></canvas>
-
-        <div class="avatar-fallback" id="avatarFallback">
-          <div class="fallback-robot">
-            <div class="fallback-mouth" id="fallbackMouth"></div>
-          </div>
-        </div>
-
-        <div class="avatar-glow"></div>
-      </section>
-
-      <div class="status-line">
-        <span class="status-dot" id="statusDot"></span>
-        <span id="statusText">مِحور جاهز للمحادثة</span>
-      </div>
-
-      <div class="voice-controls">
-        <button class="action-btn" id="micButton">🎙️ الميكروفون</button>
-        <button class="action-btn" id="speechButton">🔊 تفعيل الصوت</button>
-      </div>
-
-      <section>
-        <div class="section-title">
-          <span>مجالات مِحور</span>
-          <span>اختر مجالاً للبدء</span>
-        </div>
-
-        <div class="domains">
-          <button class="domain" data-domain="البرمجة وتطوير التطبيقات">
-            <span class="domain-icon">⌘</span>
-            <span>البرمجة</span>
-          </button>
-
-          <button class="domain" data-domain="التصميم والجرافيك وواجهات UI/UX">
-            <span class="domain-icon">✦</span>
-            <span>التصميم</span>
-          </button>
-
-          <button class="domain" data-domain="التعليم والشرح والتدريب">
-            <span class="domain-icon">▤</span>
-            <span>التعليم</span>
-          </button>
-
-          <button class="domain" data-domain="البحث والتحليل والتحقق من المعلومات">
-            <span class="domain-icon">⌕</span>
-            <span>البحث</span>
-          </button>
-
-          <button class="domain" data-domain="إدارة الأعمال والتخطيط">
-            <span class="domain-icon">◈</span>
-            <span>الأعمال</span>
-          </button>
-
-          <button class="domain" data-domain="الوسائط والمحتوى الإبداعي">
-            <span class="domain-icon">▣</span>
-            <span>الوسائط</span>
-          </button>
-
-          <button class="domain" data-domain="المحادثة والتفاعل الصوتي">
-            <span class="domain-icon">♫</span>
-            <span>الصوت</span>
-          </button>
-
-          <button class="domain" data-domain="المساعدة العامة في مختلف المجالات">
-            <span class="domain-icon">✧</span>
-            <span>عام</span>
-          </button>
-        </div>
-      </section>
-
-      <section class="chat-area">
-        <div class="chat-heading">
-          <span>◈ المحادثة مع مِحور</span>
-          <small id="chatCounter">محادثة جديدة</small>
-        </div>
-
-        <div class="messages" id="messages">
-          <div class="welcome-message" id="welcomeMessage">
-            مرحباً بك في MIHWAR AI.<br>
-            أنا مِحور، كيف يمكنني مساعدتك اليوم؟
-          </div>
-        </div>
-
-        <div class="composer">
-          <textarea id="question" rows="1" maxlength="4000"
-            placeholder="اكتب رسالتك إلى مِحور..."></textarea>
-          <button class="send-btn" id="sendButton" aria-label="إرسال">➤</button>
-        </div>
-      </section>
-
-      <footer class="footer">
-        <strong>MIHWAR AI</strong> — منظومة ذكاء اصطناعي
-        <br>
-        جميع الحقوق محفوظة © 2026
-      </footer>
-    </main>
-  </div>
-
-  <div class="drawer-backdrop" id="drawerBackdrop"></div>
-
-  <aside class="drawer" id="drawer">
-    <div class="drawer-head">
-      <h2>MIHWAR AI</h2>
-      <button class="icon-btn" id="closeDrawer" aria-label="إغلاق">×</button>
+    <div class="controls">
+      <button class="action primary" id="greetButton">▶ استمع إلى الترحيب</button>
+      <button class="action" id="micButton">🎙️ تحدث إلى مِحور</button>
+      <button class="action" id="speechButton">🔊 تفعيل الصوت</button>
     </div>
 
-    <button class="drawer-action" id="drawerNewChat">＋ محادثة جديدة</button>
-    <button class="drawer-action" id="aboutButton">◈ حول MIHWAR AI</button>
-
-    <div class="history-title">سجل المحادثات</div>
-    <div id="historyList"></div>
-  </aside>
-
-  <section class="about-screen" id="aboutScreen">
-    <button class="icon-btn" id="closeAbout" aria-label="رجوع">←</button>
-
-    <div class="about-card">
-      <div class="about-logo">م</div>
-      <h2>MIHWAR AI</h2>
-      <p>منظومة ذكاء اصطناعي متعددة المجالات، تهدف إلى تقديم المساعدة في البرمجة والتصميم والتعليم والبحث والأعمال وغيرها.</p>
-
-      <p class="founder-statement">مِحور هو وجه المنظومة، وبشار البحري هو مؤسسها.</p>
-
-      <p>
-        MIHWAR CORE<br>
-        الذكاء المركزي للمنظومة
-      </p>
-      <p>ذكاء واحد، إمكانيات بلا حدود</p>
+    <div class="section-title"><span>مجالات مِحور</span><small>اختر مجالاً للبدء</small></div>
+    <div class="domains">
+      <button class="domain" data-domain="البرمجة وتطوير التطبيقات"><b>⌘</b>البرمجة</button>
+      <button class="domain" data-domain="التصميم والجرافيك وواجهات UI/UX"><b>✦</b>التصميم</button>
+      <button class="domain" data-domain="التعليم والشرح والتدريب"><b>▤</b>التعليم</button>
+      <button class="domain" data-domain="البحث والتحقق من المعلومات"><b>⌕</b>البحث</button>
+      <button class="domain" data-domain="إدارة الأعمال والتخطيط"><b>◈</b>الأعمال</button>
+      <button class="domain" data-domain="الوسائط والمحتوى الإبداعي"><b>▣</b>الوسائط</button>
+      <button class="domain" data-domain="المحادثة والتفاعل الصوتي"><b>♫</b>الصوت</button>
+      <button class="domain" data-domain="المساعدة العامة في مختلف المجالات"><b>✧</b>عام</button>
     </div>
-  </section>
 
-  <script type="module">
-    const $ = (id) => document.getElementById(id);
-
-    const question = $("question");
-    const messagesBox = $("messages");
-    const sendButton = $("sendButton");
-    const statusText = $("statusText");
-    const statusDot = $("statusDot");
-    const micButton = $("micButton");
-    const speechButton = $("speechButton");
-
-    let messages = [];
-    let isSending = false;
-    let speechEnabled = false;
-    let recognition = null;
-    let isListening = false;
-    let currentState = "idle";
-    let currentConversationId = null;
-
-    const STORAGE_KEY = "mihwar_conversations_v2";
-
-    const statusLabels = {
-      idle: "مِحور جاهز للمحادثة",
-      listening: "مِحور يستمع إليك...",
-      thinking: "مِحور يفكر في إجابتك...",
-      speaking: "مِحور يتحدث الآن..."
-    };
-
-    function setState(state) {
-      currentState = state;
-      statusText.textContent = statusLabels[state] || statusLabels.idle;
-      statusDot.className = "status-dot";
-
-      if (state !== "idle") {
-        statusDot.classList.add(state);
-      }
-
-      document.body.dataset.robotState = state;
-    }
-
-    function scrollMessages() {
-      messagesBox.scrollTop = messagesBox.scrollHeight;
-    }
-
-    function addMessage(role, content, extraClass = "") {
-      const welcome = $("welcomeMessage");
-      if (welcome) welcome.remove();
-
-      const element = document.createElement("div");
-      element.className = `message ${role} ${extraClass}`.trim();
-      element.textContent = content;
-      messagesBox.appendChild(element);
-      scrollMessages();
-      return element;
-    }
-
-    function showTyping() {
-      const element = document.createElement("div");
-      element.className = "typing";
-      element.textContent = "مِحور يكتب...";
-      messagesBox.appendChild(element);
-      scrollMessages();
-      return element;
-    }
-
-    function clearMessages() {
-      messagesBox.replaceChildren();
-      const welcome = document.createElement("div");
-      welcome.className = "welcome-message";
-      welcome.id = "welcomeMessage";
-      welcome.textContent = "مرحباً بك في MIHWAR AI. أنا مِحور، كيف يمكنني مساعدتك اليوم؟";
-      messagesBox.appendChild(welcome);
-    }
-
-    function loadConversations() {
-      try {
-        const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-        return Array.isArray(data) ? data : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveConversation() {
-      if (!messages.length) return;
-
-      const conversations = loadConversations();
-
-      const item = {
-        id: currentConversationId || String(Date.now()),
-        title: messages.find(m => m.role === "user")?.content?.slice(0, 45) || "محادثة جديدة",
-        messages: messages.slice(-30),
-        updatedAt: Date.now()
-      };
-
-      currentConversationId = item.id;
-
-      const index = conversations.findIndex(c => c.id === item.id);
-
-      if (index >= 0) {
-        conversations[index] = item;
-      } else {
-        conversations.unshift(item);
-      }
-
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations.slice(0, 30)));
-      } catch (error) {
-        console.warn("تعذر حفظ سجل المحادثات:", error);
-      }
-
-      renderHistory();
-    }
-
-    function renderHistory() {
-      const list = $("historyList");
-      list.replaceChildren();
-
-      const conversations = loadConversations();
-
-      if (!conversations.length) {
-        const empty = document.createElement("p");
-        empty.style.color = "#8492a6";
-        empty.style.fontSize = "11px";
-        empty.textContent = "لا توجد محادثات محفوظة بعد.";
-        list.appendChild(empty);
-        return;
-      }
-
-      conversations.forEach(conversation => {
-        const button = document.createElement("button");
-        button.className = "history-item";
-        button.textContent = conversation.title || "محادثة";
-        button.addEventListener("click", () => {
-          openConversation(conversation.id);
-          closeDrawer();
-        });
-        list.appendChild(button);
-      });
-    }
-
-    function openConversation(id) {
-      const conversation = loadConversations().find(c => c.id === id);
-      if (!conversation) return;
-
-      currentConversationId = conversation.id;
-      messages = Array.isArray(conversation.messages) ? conversation.messages : [];
-
-      clearMessages();
-
-      messages.forEach(message => {
-        if (message.role === "user" || message.role === "assistant") {
-          addMessage(message.role, message.content);
-        }
-      });
-
-      $("chatCounter").textContent = "محادثة محفوظة";
-    }
-
-    function newConversation() {
-      stopSpeech();
-      if (recognition && isListening) recognition.stop();
-
-      messages = [];
-      currentConversationId = null;
-      clearMessages();
-      $("chatCounter").textContent = "محادثة جديدة";
-      setState("idle");
-      question.value = "";
-    }
-
-    async function sendMessage() {
-      const text = question.value.trim();
-
-      if (!text || isSending) return;
-
-      stopSpeech();
-
-      isSending = true;
-      sendButton.disabled = true;
-
-      messages.push({ role: "user", content: text });
-      addMessage("user", text);
-
-      question.value = "";
-      question.style.height = "43px";
-
-      setState("thinking");
-
-      const typing = showTyping();
-
-      try {
-        const payload = messages.slice(-10).map(message => ({
-          role: message.role,
-          content: message.content.slice(0, 2000)
-        }));
-
-        const response = await fetch("/api/chat", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ messages: payload })
-        });
-
-        const data = await response.json();
-
-        typing.remove();
-
-        if (!response.ok) {
-          throw new Error(data.error || `HTTP ${response.status}`);
-        }
-
-        if (!data || typeof data.answer !== "string" || !data.answer.trim()) {
-          throw new Error("لم يصل رد صالح من الخادم.");
-        }
-
-        const answer = data.answer.trim();
-
-        messages.push({ role: "assistant", content: answer });
-        addMessage("assistant", answer);
-        saveConversation();
-
-        if (speechEnabled) {
-          speakText(answer);
-        } else {
-          setState("idle");
-        }
-
-      } catch (error) {
-        typing.remove();
-
-        console.error("Chat error:", error);
-
-        const errorMessage = "تعذر الحصول على الرد. تحقق من اتصال الإنترنت وحاول مرة أخرى.";
-        addMessage("assistant", errorMessage, "error");
-        setState("idle");
-
-      } finally {
-        isSending = false;
-        sendButton.disabled = false;
-        question.focus();
-      }
-    }
-
-    sendButton.addEventListener("click", sendMessage);
-
-    question.addEventListener("keydown", event => {
-      if (event.key === "Enter" && !event.shiftKey) {
-        event.preventDefault();
-        sendMessage();
-      }
-    });
-
-    question.addEventListener("input", () => {
-      question.style.height = "43px";
-      question.style.height = Math.min(question.scrollHeight, 120) + "px";
-    });
-
-    document.querySelectorAll(".domain").forEach(button => {
-      button.addEventListener("click", () => {
-        const domain = button.dataset.domain;
-        question.value = `أريد مساعدتك في مجال ${domain}. ساعدني في هذا المجال خطوة بخطوة.`;
-        question.focus();
-        question.dispatchEvent(new Event("input"));
-      });
-    });
-
-    $("newChatButton").addEventListener("click", newConversation);
-    $("drawerNewChat").addEventListener("click", () => {
-      newConversation();
-      closeDrawer();
-    });
-
-    function openDrawer() {
-      $("drawer").classList.add("open");
-      $("drawerBackdrop").classList.add("open");
-    }
-
-    function closeDrawer() {
-      $("drawer").classList.remove("open");
-      $("drawerBackdrop").classList.remove("open");
-    }
-
-    $("menuButton").addEventListener("click", openDrawer);
-    $("closeDrawer").addEventListener("click", closeDrawer);
-    $("drawerBackdrop").addEventListener("click", closeDrawer);
-
-    $("aboutButton").addEventListener("click", () => {
-      closeDrawer();
-      $("aboutScreen").classList.add("open");
-    });
-
-    $("closeAbout").addEventListener("click", () => {
-      $("aboutScreen").classList.remove("open");
-    });
-
-    // ------------------------------
-    // Speech recognition - microphone
-    // ------------------------------
-
-    const SpeechRecognitionAPI =
-      window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    if (SpeechRecognitionAPI) {
-      recognition = new SpeechRecognitionAPI();
-      recognition.lang = "ar-YE";
-      recognition.continuous = false;
-      recognition.interimResults = true;
-
-      recognition.onstart = () => {
-        isListening = true;
-        micButton.classList.add("active");
-        micButton.textContent = "⏹ إيقاف الاستماع";
-        setState("listening");
-      };
-
-      recognition.onresult = event => {
-        let finalText = "";
-        let interimText = "";
-
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const transcript = event.results[i][0].transcript;
-
-          if (event.results[i].isFinal) {
-            finalText += transcript;
-          } else {
-            interimText += transcript;
-          }
-        }
-
-        if (finalText.trim()) {
-          question.value = (question.value + " " + finalText).trim();
-          question.dispatchEvent(new Event("input"));
-        } else if (interimText) {
-          statusText.textContent = "أسمعك: " + interimText;
-        }
-      };
-
-      recognition.onerror = event => {
-        console.warn("Speech recognition error:", event.error);
-
-        if (event.error !== "no-speech" && event.error !== "aborted") {
-          statusText.textContent = "تعذر التعرف على الصوت. يمكنك الكتابة بدلاً منه.";
-        }
-      };
-
-      recognition.onend = () => {
-        isListening = false;
-        micButton.classList.remove("active");
-        micButton.textContent = "🎙️ الميكروفون";
-
-        if (currentState === "listening") {
-          setState("idle");
-        }
-      };
-
-    } else {
-      micButton.disabled = true;
-      micButton.textContent = "الميكروفون غير مدعوم";
-      micButton.title = "هذا المتصفح لا يدعم SpeechRecognition.";
-    }
-
-    micButton.addEventListener("click", () => {
-      if (!recognition) return;
-
-      if (isListening) {
-        recognition.stop();
-        return;
-      }
-
-      try {
-        recognition.start();
-      } catch (error) {
-        console.warn("Microphone start failed:", error);
-      }
-    });
-
-    // ------------------------------
-    // Text to speech
-    // ------------------------------
-
-    function stopSpeech() {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-
-      if (currentState === "speaking") {
-        setState("idle");
-      }
-    }
-
-    function speakText(text) {
-      if (!speechEnabled || !("speechSynthesis" in window)) return;
-
-      stopSpeech();
-
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = "ar";
-      utterance.rate = 0.95;
-      utterance.pitch = 0.92;
-      utterance.volume = 1;
-
-      const voices = window.speechSynthesis.getVoices();
-      const arabicVoice = voices.find(voice =>
-        voice.lang && voice.lang.toLowerCase().startsWith("ar")
-      );
-
-      if (arabicVoice) {
-        utterance.voice = arabicVoice;
-      }
-
-      utterance.onstart = () => setState("speaking");
-      utterance.onend = () => setState("idle");
-      utterance.onerror = () => setState("idle");
-
-      window.speechSynthesis.speak(utterance);
-    }
-
-    speechButton.addEventListener("click", () => {
-      if (!("speechSynthesis" in window)) {
-        statusText.textContent = "النطق الصوتي غير مدعوم في هذا المتصفح.";
-        return;
-      }
-
-      speechEnabled = !speechEnabled;
-
-      speechButton.classList.toggle("active", speechEnabled);
-      speechButton.textContent = speechEnabled
-        ? "🔊 الصوت مفعّل"
-        : "🔇 تفعيل الصوت";
-
-      if (!speechEnabled) {
-        stopSpeech();
-      }
-    });
-
-    // ------------------------------
-    // Three.js 3D character
-    // ------------------------------
-
-    const canvas = $("robotCanvas");
-    const fallback = $("avatarFallback");
-
-    let robot = null;
-    let robotHead = null;
-    let robotEyes = [];
-    let robotMouth = null;
-    let robotScene = null;
-    let robotCamera = null;
-    let robotRenderer = null;
-    let robotClock = null;
-
-    let threeReady = false;
-
-    async function initializeRobot() {
-      try {
-        const THREE = await import(
-          "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
-        );
-
-        const scene = new THREE.Scene();
-        scene.background = null;
-
-        const camera = new THREE.PerspectiveCamera(
-          35,
-          canvas.clientWidth / canvas.clientHeight,
-          0.1,
-          100
-        );
-
-        camera.position.set(0, 0.1, 6.7);
-
-        const renderer = new THREE.WebGLRenderer({
-          canvas,
-          alpha: true,
-          antialias: true
-        });
-
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
-        renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-        const clock = new THREE.Clock();
-
-        const ambient = new THREE.AmbientLight(0xb9d5ff, 1.8);
-        scene.add(ambient);
-
-        const goldLight = new THREE.PointLight(0xeac16c, 3.5, 10);
-        goldLight.position.set(2, 2, 3);
-        scene.add(goldLight);
-
-        const blueLight = new THREE.PointLight(0x398bd8, 2.5, 10);
-        blueLight.position.set(-2, 0, 2);
-        scene.add(blueLight);
-
-        const frontLight = new THREE.DirectionalLight(0xffffff, 2.1);
-        frontLight.position.set(0, 3, 5);
-        scene.add(frontLight);
-
-        const group = new THREE.Group();
-        scene.add(group);
-
-        const silverMaterial = new THREE.MeshStandardMaterial({
-          color: 0xbac8d6,
-          metalness: 0.85,
-          roughness: 0.27
-        });
-
-        const darkMaterial = new THREE.MeshStandardMaterial({
-          color: 0x101c30,
-          metalness: 0.65,
-          roughness: 0.35
-        });
-
-        const goldMaterial = new THREE.MeshStandardMaterial({
-          color: 0xd6ad59,
-          metalness: 0.8,
-          roughness: 0.24
-        });
-
-        const blueMaterial = new THREE.MeshStandardMaterial({
-          color: 0x58c6ff,
-          emissive: 0x0b5a9c,
-          emissiveIntensity: 1.6,
-          metalness: 0.3,
-          roughness: 0.2
-        });
-
-        const head = new THREE.Group();
-        group.add(head);
-
-        const headGeometry = new THREE.SphereGeometry(1.12, 48, 48);
-        headGeometry.scale(0.91, 1.03, 0.83);
-
-        const headMesh = new THREE.Mesh(headGeometry, silverMaterial);
-        head.add(headMesh);
-
-        // Outer face frame
-        const faceFrame = new THREE.Mesh(
-          new THREE.SphereGeometry(0.91, 40, 32),
-          darkMaterial
-        );
-
-        faceFrame.scale.set(0.96, 0.58, 0.27);
-        faceFrame.position.set(0, -0.02, 0.76);
-        head.add(faceFrame);
-
-        // Face screen
-        const screen = new THREE.Mesh(
-          new THREE.SphereGeometry(0.85, 40, 32),
-          new THREE.MeshStandardMaterial({
-            color: 0x071426,
-            emissive: 0x071b35,
-            emissiveIntensity: 1.2,
-            metalness: 0.6,
-            roughness: 0.2
-          })
-        );
-
-        screen.scale.set(0.94, 0.54, 0.19);
-        screen.position.set(0, -0.02, 0.84);
-        head.add(screen);
-
-        // Gold face border
-        const ring = new THREE.Mesh(
-          new THREE.TorusGeometry(0.81, 0.025, 10, 64),
-          goldMaterial
-        );
-
-        ring.scale.set(1.02, 0.65, 0.45);
-        ring.position.set(0, -0.02, 0.94);
-        head.add(ring);
-
-        // Eyes
-        const eyes = [];
-
-        [-0.37, 0.37].forEach(x => {
-          const eye = new THREE.Group();
-          eye.position.set(x, 0.07, 1.015);
-          head.add(eye);
-
-          const eyeGlow = new THREE.Mesh(
-            new THREE.SphereGeometry(0.105, 24, 24),
-            blueMaterial
-          );
-
-          eyeGlow.scale.set(1.1, 0.8, 0.4);
-          eye.add(eyeGlow);
-
-          const pupil = new THREE.Mesh(
-            new THREE.SphereGeometry(0.045, 16, 16),
-            new THREE.MeshBasicMaterial({ color: 0xffffff })
-          );
-
-          pupil.position.z = 0.04;
-          eye.add(pupil);
-
-          eyes.push(eye);
-        });
-
-        // Mouth
-        const mouth = new THREE.Mesh(
-          new THREE.BoxGeometry(0.25, 0.025, 0.035),
-          goldMaterial
-        );
-
-        mouth.position.set(0, -0.37, 1.035);
-        mouth.scale.set(1, 1, 1);
-        head.add(mouth);
-
-        // Forehead ornament
-        const forehead = new THREE.Mesh(
-          new THREE.TorusGeometry(0.15, 0.025, 10, 32),
-          goldMaterial
-        );
-
-        forehead.position.set(0, 0.81, 0.72);
-        head.add(forehead);
-
-        const foreheadGem = new THREE.Mesh(
-          new THREE.OctahedronGeometry(0.09, 0),
-          goldMaterial
-        );
-
-        foreheadGem.position.set(0, 0.81, 0.79);
-        head.add(foreheadGem);
-
-        // Side ear modules
-        [-1, 1].forEach(side => {
-          const ear = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.18, 0.18, 0.13, 32),
-            darkMaterial
-          );
-
-          ear.rotation.z = Math.PI / 2;
-          ear.position.set(side * 1.02, 0.05, 0);
-          head.add(ear);
-
-          const earLight = new THREE.Mesh(
-            new THREE.SphereGeometry(0.085, 20, 20),
-            goldMaterial
-          );
-
-          earLight.position.set(side * 1.1, 0.05, 0.02);
-          head.add(earLight);
-        });
-
-        // Neck
-        const neck = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.3, 0.4, 0.42, 32),
-          darkMaterial
-        );
-
-        neck.position.y = -1.12;
-        group.add(neck);
-
-        const neckRing = new THREE.Mesh(
-          new THREE.TorusGeometry(0.34, 0.045, 10, 48),
-          goldMaterial
-        );
-
-        neckRing.rotation.x = Math.PI / 2;
-        neckRing.position.y = -1.18;
-        group.add(neckRing);
-
-        // Upper shoulders / chest base
-        const chest = new THREE.Mesh(
-          new THREE.SphereGeometry(0.72, 40, 32),
-          silverMaterial
-        );
-
-        chest.scale.set(1.35, 0.45, 0.55);
-        chest.position.y = -1.62;
-        group.add(chest);
-
-        const chestCore = new THREE.Mesh(
-          new THREE.OctahedronGeometry(0.16, 1),
-          goldMaterial
-        );
-
-        chestCore.position.set(0, -1.61, 0.48);
-        group.add(chestCore);
-
-        // Floating decorative rings
-        const halo = new THREE.Mesh(
-          new THREE.TorusGeometry(1.42, 0.012, 8, 100),
-          goldMaterial
-        );
-
-        halo.rotation.x = 1.25;
-        halo.position.y = -0.15;
-        group.add(halo);
-
-        group.position.y = 0.32;
-
-        robot = group;
-        robotHead = head;
-        robotEyes = eyes;
-        robotMouth = mouth;
-        robotScene = scene;
-        robotCamera = camera;
-        robotRenderer = renderer;
-        robotClock = clock;
-
-        threeReady = true;
-        fallback.style.display = "none";
-        canvas.style.display = "block";
-
-        window.addEventListener("resize", resizeRobot);
-        animateRobot();
-
-      } catch (error) {
-        console.error("Three.js could not load:", error);
-        canvas.style.display = "none";
-        fallback.style.display = "flex";
-      }
-    }
-
-    function resizeRobot() {
-      if (!robotRenderer || !robotCamera) return;
-
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
-
-      if (!width || !height) return;
-
-      robotCamera.aspect = width / height;
-      robotCamera.updateProjectionMatrix();
-      robotRenderer.setSize(width, height, false);
-      robotRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    }
-
-    function animateRobot() {
-      if (!threeReady) return;
-
-      requestAnimationFrame(animateRobot);
-
-      const time = robotClock.getElapsedTime();
-
-      if (robot) {
-        robot.position.y = 0.32 + Math.sin(time * 1.3) * 0.045;
-        robot.rotation.y = Math.sin(time * 0.55) * 0.12;
-      }
-
-      if (robotHead) {
-        let targetX = 0;
-        let targetY = Math.sin(time * 0.65) * 0.025;
-
-        if (currentState === "listening") {
-          targetX = -0.06 + Math.sin(time * 3) * 0.025;
-          targetY = Math.sin(time * 2.4) * 0.05;
-        } else if (currentState === "thinking") {
-          targetX = 0.09;
-          targetY = 0.08;
-        } else if (currentState === "speaking") {
-          targetX = Math.sin(time * 2) * 0.035;
-        }
-
-        robotHead.rotation.x += (targetX - robotHead.rotation.x) * 0.06;
-        robotHead.rotation.y += (targetY - robotHead.rotation.y) * 0.06;
-      }
-
-      if (robotMouth) {
-        const speaking = currentState === "speaking";
-        const movement = speaking
-          ? 0.035 + Math.abs(Math.sin(time * 13)) * 0.12
-          : 0.025;
-
-        robotMouth.scale.y += (movement - robotMouth.scale.y) * 0.3;
-      }
-
-      robotEyes.forEach((eye, index) => {
-        eye.position.y = 0.07 + Math.sin(time * 1.5 + index) * 0.012;
-      });
-
-      robotRenderer.render(robotScene, robotCamera);
-    }
-
-    initializeRobot();
-
-    // Initial setup
-    renderHistory();
-    setState("idle");
-
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.getVoices();
-    }
-
-    window.addEventListener("beforeunload", () => {
-      if (recognition && isListening) {
-        recognition.stop();
-      }
-      stopSpeech();
-    });
-  </script>
+    <section class="chat">
+      <div class="chat-head"><span>◈ المحادثة مع مِحور</span><small id="chatCounter">محادثة جديدة</small></div>
+      <div class="messages" id="messages">
+        <div class="message assistant">مرحباً بك، معك مِحور البحري. كيف يمكنني مساعدتك اليوم؟</div>
+      </div>
+      <div class="composer"><textarea id="question" rows="1" maxlength="4000" placeholder="اكتب رسالتك إلى مِحور..."></textarea><button class="send" id="sendButton" aria-label="إرسال">➤</button></div>
+    </section>
+    <p class="note">لتحميل الشخصية ثلاثية الأبعاد المخصصة، ضع ملف mihwar.glb داخل مجلد assets بجانب هذا الملف. عند عدم وجوده يعمل نموذج تجريبي مدمج.</p>
+    <footer><strong>MIHWAR AI</strong> — منظومة ذكاء اصطناعي<br>جميع الحقوق محفوظة © 2026</footer>
+  </main>
+</div>
+
+<div class="drawer-bg" id="drawerBg"></div>
+<aside class="drawer" id="drawer">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2>MIHWAR AI</h2><button class="icon-btn" id="closeDrawer">×</button></div>
+  <button class="item" id="drawerNewChat">＋ محادثة جديدة</button>
+  <div style="color:var(--muted);font-size:11px;margin-top:22px">سجل المحادثات</div>
+  <div id="historyList"></div>
+</aside>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+const API_URL="/api/chat"; // يجب أن يعيد الخادم JSON بالشكل: {"answer":"نص الإجابة"}
+const STORAGE_KEY="mihwar_conversations_v3";
+const GREETING="مرحباً بك، معك مِحور البحري. مِحور هو وجه المنظومة، وبشار البحري هو مؤسسها.";
+let history=[],sending=false,speechEnabled=false,recognition=null,listening=false,state="idle",conversationId=null;
+const messagesBox=$("messages"),question=$("question"),sendButton=$("sendButton");
+const labels={idle:"مِحور جاهز للمحادثة",listening:"مِحور يستمع إليك...",thinking:"مِحور يفكر في إجابتك...",speaking:"مِحور يتحدث الآن..."};
+
+function setState(next){state=next;$("statusText").textContent=labels[next]||labels.idle;$("statusDot").className="dot "+(next==="idle"?"":next)}
+function addMessage(role,text,extra=""){const el=document.createElement("div");el.className=`message ${role} ${extra}`;el.textContent=text;messagesBox.appendChild(el);messagesBox.scrollTop=messagesBox.scrollHeight;return el}
+function loadSaved(){try{const v=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(v)?v:[]}catch{return[]}}
+function save(){if(!history.length)return;const all=loadSaved();const item={id:conversationId||String(Date.now()),title:history.find(x=>x.role==="user")?.content?.slice(0,45)||"محادثة جديدة",messages:history.slice(-30),updatedAt:Date.now()};conversationId=item.id;const i=all.findIndex(x=>x.id===item.id);if(i>=0)all[i]=item;else all.unshift(item);try{localStorage.setItem(STORAGE_KEY,JSON.stringify(all.slice(0,25)))}catch(e){console.warn("تعذر حفظ السجل",e)}renderHistory()}
+function renderHistory(){const list=$("historyList");list.replaceChildren();const all=loadSaved();if(!all.length){list.textContent="لا توجد محادثات محفوظة.";return}all.forEach(c=>{const b=document.createElement("button");b.className="history-item";b.textContent=c.title||"محادثة";b.onclick=()=>openConversation(c.id);list.appendChild(b)})}
+function openConversation(id){const c=loadSaved().find(x=>x.id===id);if(!c)return;conversationId=id;history=Array.isArray(c.messages)?c.messages:[];messagesBox.replaceChildren();history.forEach(m=>addMessage(m.role,m.content));$("chatCounter").textContent="محادثة محفوظة";closeDrawer()}
+function newChat(){stopSpeech();if(recognition&&listening)recognition.stop();history=[];conversationId=null;messagesBox.replaceChildren();addMessage("assistant","مرحباً بك، معك مِحور البحري. كيف يمكنني مساعدتك اليوم؟");$("chatCounter").textContent="محادثة جديدة";question.value="";setState("idle")}
+async function sendMessage(){const text=question.value.trim();if(!text||sending)return;stopSpeech();if(recognition&&listening)recognition.stop();sending=true;sendButton.disabled=true;history.push({role:"user",content:text});addMessage("user",text);question.value="";question.style.height="43px";setState("thinking");const typing=addMessage("assistant","مِحور يكتب...","typing");try{const payload=history.slice(-10).map(m=>({role:m.role,content:String(m.content).slice(0,4000)}));const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:payload})});let data;try{data=await response.json()}catch{throw new Error("استجابة الخادم ليست JSON صالحاً.")}typing.remove();if(!response.ok)throw new Error(data.error||`HTTP ${response.status}`);if(typeof data.answer!=="string"||!data.answer.trim())throw new Error("لم يصل رد صالح من الخادم.");const answer=data.answer.trim();history.push({role:"assistant",content:answer});addMessage("assistant",answer);save();if(speechEnabled)speak(answer);else setState("idle")}catch(error){typing.remove();console.error(error);addMessage("assistant","تعذر الحصول على الرد: "+error.message,"error");setState("idle")}finally{sending=false;sendButton.disabled=false}}
+sendButton.addEventListener("click",sendMessage);
+question.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}});
+question.addEventListener("input",()=>{question.style.height="43px";question.style.height=Math.min(question.scrollHeight,115)+"px"});
+document.querySelectorAll(".domain").forEach(b=>b.addEventListener("click",()=>{question.value=`أريد مساعدتك في مجال ${b.dataset.domain}. اشرح لي وابدأ معي خطوة بخطوة.`;question.focus()}));
+$("newChatButton").onclick=newChat;$("drawerNewChat").onclick=newChat;
+function openDrawer(){$("drawer").classList.add("open");$("drawerBg").classList.add("open")}
+function closeDrawer(){$("drawer").classList.remove("open");$("drawerBg").classList.remove("open")}
+$("menuButton").onclick=openDrawer;$("closeDrawer").onclick=closeDrawer;$("drawerBg").onclick=closeDrawer;
+
+function stopSpeech(){if("speechSynthesis"in window)window.speechSynthesis.cancel();if(state==="speaking")setState("idle")}
+function speak(text){if(!("speechSynthesis"in window)){setState("idle");return}stopSpeech();const u=new SpeechSynthesisUtterance(text);u.lang="ar";u.rate=.93;u.pitch=.94;u.volume=1;const voices=window.speechSynthesis.getVoices();const v=voices.find(x=>x.lang?.toLowerCase().startsWith("ar"));if(v)u.voice=v;u.onstart=()=>setState("speaking");u.onend=()=>setState("idle");u.onerror=()=>setState("idle");window.speechSynthesis.speak(u)}
+$("greetButton").onclick=()=>{speechEnabled=true;$("speechButton").classList.add("active");$("speechButton").textContent="🔊 الصوت مفعّل";speak(GREETING)};
+$("speechButton").onclick=()=>{speechEnabled=!speechEnabled;$("speechButton").classList.toggle("active",speechEnabled);$("speechButton").textContent=speechEnabled?"🔊 الصوت مفعّل":"🔇 تفعيل الصوت";if(!speechEnabled)stopSpeech()};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){recognition=new SR();recognition.lang="ar-YE";recognition.continuous=false;recognition.interimResults=true;recognition.onstart=()=>{listening=true;$("micButton").classList.add("active");setState("listening")};recognition.onresult=e=>{let final="",interim="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)final+=t;else interim+=t}if(final)question.value=(question.value+" "+final).trim();if(interim)$("statusText").textContent="أسمعك: "+interim};recognition.onerror=e=>{console.warn("Speech recognition:",e.error);if(e.error!=="no-speech"&&e.error!=="aborted")$("statusText").textContent="تعذر التعرف على الصوت؛ يمكنك الكتابة."};recognition.onend=()=>{listening=false;$("micButton").classList.remove("active");if(state==="listening")setState("idle");if(question.value.trim()&&!sending)sendMessage()}}else{$("micButton").disabled=true;$("micButton").textContent="الميكروفون غير مدعوم"}
+$("micButton").onclick=()=>{if(!recognition)return;if(listening)recognition.stop();else{try{recognition.start()}catch(e){console.warn(e)}}};
+
+/* Three.js: loads the real GLB character when provided; otherwise creates a temporary procedural 3D avatar. */
+const canvas=$("robotCanvas");let renderer,scene,camera,clock,robot,head,arms=[],mouth,modelMixer=null,THREE_REF=null,modelReady=false;
+async function init3D(){try{
+ const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");THREE_REF=THREE;
+ const {GLTFLoader}=await import("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js");
+ scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,1.15,7.7);
+ renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+ scene.add(new THREE.HemisphereLight(0xc8e4ff,0x17243a,2.1));
+ const key=new THREE.DirectionalLight(0xffe1a3,3.1);key.position.set(3,5,6);scene.add(key);
+ const fill=new THREE.PointLight(0x258bdf,3.4,15);fill.position.set(-3,1,3);scene.add(fill);
+ const rim=new THREE.PointLight(0xd6ad59,2.2,12);rim.position.set(2,2,-3);scene.add(rim);
+ clock=new THREE.Clock();robot=new THREE.Group();scene.add(robot);
+ try{
+   const loader=new GLTFLoader();const gltf=await loader.loadAsync("./assets/mihwar.glb");
+   const model=gltf.scene;model.scale.setScalar(2.15);model.position.y=-2.15;robot.add(model);
+   if(gltf.animations?.length){modelMixer=new THREE.AnimationMixer(model);gltf.animations.forEach(a=>modelMixer.clipAction(a).play())}
+   modelReady=true;
+ }catch(loadError){console.info("mihwar.glb غير موجود؛ سيعمل النموذج التجريبي.",loadError);createProceduralAvatar(THREE)}
+ resize3D();window.addEventListener("resize",resize3D);animate3D();
+}catch(error){console.error("تعذر تشغيل Three.js:",error);canvas.style.display="none";$("statusText").textContent="تعذر تحميل العرض ثلاثي الأبعاد؛ تحقق من الإنترنت."}}
+function mat(THREE,color,metalness=.5,roughness=.35,emissive=0){return new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:emissive?1.2:0})}
+function createProceduralAvatar(THREE){
+ const silver=mat(THREE,0xbac8d6,.78,.28),navy=mat(THREE,0x101d32,.7,.3),gold=mat(THREE,0xd6ad59,.8,.23),skin=mat(THREE,0xd5a17d,.15,.55),hair=mat(THREE,0x11131b,.15,.42),blue=mat(THREE,0x55c8ff,.25,.2,0x0876c9);
+ const sphere=(parent,m,pos,scale)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),m);o.position.set(...pos);o.scale.set(...scale);parent.add(o);return o};
+ const cyl=(parent,m,r1,r2,h,pos)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,32),m);o.position.set(...pos);parent.add(o);return o};
+ // torso, shoulders and neck
+ sphere(robot,navy,[0,-1.15,0],[1.05,1.05,.55]);sphere(robot,silver,[0,-.72,.02],[1.18,.48,.56]);
+ cyl(robot,gold,.22,.25,.24,[0,-.12,0]);
+ // chest emblem
+ const emblem=sphere(robot,gold,[0,-.9,.52],[.31,.32,.09]);emblem.rotation.z=-.15;
+ // arms with simple shoulder/forearm segments
+ for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.93,-.65,0);robot.add(arm);sphere(arm,silver,[side*.28,-.05,0],[.34,.35,.35]);cyl(arm,navy,.22,.27,.68,[side*.43,-.48,0]);sphere(arm,gold,[side*.43,-.84,.02],[.24,.2,.23]);cyl(arm,silver,.17,.17,.38,[side*.43,-1.08,.02]);sphere(arm,skin,[side*.43,-1.35,.07],[.25,.16,.14]);arms.push(arm)}
+ // head group and human-like face
+ head=new THREE.Group();head.position.set(0,.72,.08);robot.add(head);
+ sphere(head,skin,[0,0,0],[.77,.91,.62]);
+ // hair cap and fringe
+ sphere(head,hair,[0,.58,-.01],[.8,.48,.63]);
+ for(let i=0;i<7;i++){const curl=sphere(head,hair,[-.55+i*.18,.72+Math.sin(i)*.08,.32],[.2,.22,.23]);curl.rotation.z=(i-3)*-.12}
+ // ears and M headset
+ for(const side of [-1,1]){sphere(head,silver,[side*.78,.08,0],[.19,.32,.22]);sphere(head,gold,[side*.87,.08,.12],[.13,.21,.08]);sphere(head,navy,[side*.89,.08,.19],[.1,.17,.04])}
+ // brows, eyes, nose, beard and mouth
+ for(const side of [-1,1]){const brow=sphere(head,hair,[side*.31,.27,.53],[.25,.07,.08]);brow.rotation.z=side*-.12;sphere(head,mat(THREE,0xffffff,.1,.15),[side*.3,.08,.56],[.14,.12,.06]);sphere(head,mat(THREE,0x4a2b1b,.1,.2),[side*.3,.08,.615],[.075,.085,.035]);sphere(head,mat(THREE,0x080b12,.1,.2),[side*.3,.08,.64],[.035,.05,.02])}
+ sphere(head,skin,[0,-.08,.59],[.12,.2,.12]);mouth=sphere(head,mat(THREE,0x552c2b,.1,.5),[0,-.39,.55],[.22,.045,.035]);
+ // beard lower jaw
+ sphere(head,hair,[0,-.58,.34],[.48,.28,.32]);
+ // collar and gold orbit
+ const collar=new THREE.Mesh(new THREE.TorusGeometry(.48,.055,12,48),gold);collar.rotation.x=Math.PI/2;collar.position.y=-.18;head.add(collar);
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(1.42,.012,8,100),gold);halo.rotation.x=1.35;halo.position.y=.05;robot.add(halo);
+}
+function resize3D(){if(!renderer)return;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
+function animate3D(){requestAnimationFrame(animate3D);if(!renderer)return;const delta=clock.getDelta();const t=clock.elapsedTime;if(robot){robot.position.y=Math.sin(t*1.1)*.045;robot.rotation.y=Math.sin(t*.42)*.09}if(head){const target=state==="listening"?.05:state==="thinking"?.12:Math.sin(t*.65)*.025;head.rotation.x+=(target-head.rotation.x)*.06;head.rotation.y+=(Math.sin(t*.5)*.04-head.rotation.y)*.04}if(mouth&&state==="speaking")mouth.scale.y=.045+Math.abs(Math.sin(t*12))*.12;else if(mouth)mouth.scale.y=.045;if(modelMixer)modelMixer.update(delta);renderer.render(scene,camera)}
+init3D();renderHistory();setState("idle");
+window.addEventListener("beforeunload",()=>{stopSpeech();if(recognition&&listening)recognition.stop()});
+</script>
 </body>
-</html>
+        </html>
