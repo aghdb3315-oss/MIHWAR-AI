@@ -231,12 +231,32 @@ const SYSTEM_PROMPT = `
 الإجابة التي تعترف بحدود المعرفة أفضل من إجابة واثقة لكنها خاطئة.
 `;
 
-function json(data, status = 200) {
+
+const ALLOWED_ORIGIN = "https://aghdb3315-oss.github.io";
+
+function corsHeaders(request) {
+  const origin = request.headers.get("Origin");
+  const headers = {
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
+
+  if (origin === ALLOWED_ORIGIN) {
+    headers["Access-Control-Allow-Origin"] = ALLOWED_ORIGIN;
+  }
+
+  return headers;
+}
+
+function json(data, status = 200, request) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store"
+      "Cache-Control": "no-store",
+      ...corsHeaders(request)
     }
   });
 }
@@ -244,18 +264,43 @@ function json(data, status = 200) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const path = url.pathname;
 
-    if (url.pathname === "/api/health") {
-      return json({ ok: true, service: "MIHWAR CORE" });
+    // معالجة طلبات CORS المسبقة
+    if (request.method === "OPTIONS" && path.startsWith("/api/")) {
+      return new Response(null, {
+        status: 204,
+        headers: corsHeaders(request)
+      });
     }
 
-    if (url.pathname === "/api/chat" && request.method === "POST") {
+    // فحص حالة النواة
+    if (path === "/api/health") {
+      if (request.method !== "GET") {
+        return json({ error: "Method not allowed" }, 405, request);
+      }
+
+      return json({
+        ok: true,
+        service: "MIHWAR CORE",
+        status: "online"
+      }, 200, request);
+    }
+
+    // استقبال المحادثات
+    if (path === "/api/chat") {
+      if (request.method !== "POST") {
+        return json({ error: "Method not allowed" }, 405, request);
+      }
+
       let body;
 
       try {
         body = await request.json();
       } catch {
-        return json({ error: "الرسالة غير صالحة." }, 400);
+        return json({
+          error: "صيغة الطلب غير صحيحة."
+        }, 400, request);
       }
 
       const messages = Array.isArray(body.messages)
@@ -279,46 +324,67 @@ export default {
         !safeMessages.length ||
         safeMessages[safeMessages.length - 1].role !== "user"
       ) {
-        return json({ error: "اكتب رسالتك أولاً." }, 400);
+        return json({
+          error: "اكتب رسالتك أولاً."
+        }, 400, request);
       }
 
       if (!env.AI) {
         return json({
-          error: "خدمة الذكاء الاصطناعي غير مفعّلة."
-        }, 503);
+          error: "خدمة الذكاء الاصطناعي غير مفعّلة في Worker."
+        }, 503, request);
       }
 
       try {
         const result = await env.AI.run(MODEL, {
           messages: [
-            { role: "system", content: SYSTEM_PROMPT },
+            {
+              role: "system",
+              content: SYSTEM_PROMPT
+            },
             ...safeMessages
           ],
           max_tokens: 700,
           temperature: 0.2
         });
 
-        if (
-          !result ||
-          typeof result.response !== "string" ||
-          !result.response.trim()
-        ) {
-          return json({ error: "لم يصل رد صالح من النموذج." }, 502);
+        const answer = result?.response;
+
+        if (typeof answer !== "string" || !answer.trim()) {
+          return json({
+            error: "لم يصل رد صالح من نموذج الذكاء الاصطناعي."
+          }, 502, request);
         }
 
-        return json({ answer: result.response.trim() });
-
-      } catch {
         return json({
-          error: "تعذر تشغيل الذكاء الاصطناعي حالياً."
-        }, 502);
+          ok: true,
+          answer: answer.trim(),
+          service: "MIHWAR CORE"
+        }, 200, request);
+
+      } catch (error) {
+        return json({
+          error: "حدث خطأ أثناء تشغيل النواة.",
+          details: error?.message || "Unknown AI error"
+        }, 502, request);
       }
     }
 
-    if (url.pathname.startsWith("/api/")) {
-      return json({ error: "المسار غير موجود." }, 404);
+    // المسارات غير المعروفة
+    if (path.startsWith("/api/")) {
+      return json({
+        error: "المسار غير موجود."
+      }, 404, request);
     }
 
-    return env.ASSETS.fetch(request);
+    // الملفات الثابتة إن كان ربط ASSETS مفعلاً
+    if (env.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
+
+    return new Response("MIHWAR CORE is running.", {
+      headers: { "Content-Type": "text/plain; charset=utf-8" }
+    });
   }
 };
+
