@@ -1,592 +1,939 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050b18">
-<meta name="description" content="MIHWAR AI — منظومة الذكاء الاصطناعي متعددة المجالات">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d19">
 <title>MIHWAR AI | مِحور البحري</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#050b18;--panel:#0b1930;--panel2:#102341;--gold:#e9b957;--gold2:#ffe2a0;--cyan:#39c7ff;--text:#f4f7ff;--muted:#94a9c8;--line:rgba(83,155,255,.2);--red:#ff657b;--green:#3fe0a0;--shadow:0 18px 55px #0005}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% -10%,#0069ff29,transparent 38%),radial-gradient(ellipse at 0 100%,#0050aa1f,transparent 40%),var(--bg);color:var(--text);font-family:Cairo,sans-serif}button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.app{min-height:100vh;display:grid;grid-template-columns:245px minmax(0,1fr)}aside.sidebar{height:100vh;position:sticky;top:0;padding:20px 14px;display:flex;flex-direction:column;gap:20px;background:#050d1de8;border-left:1px solid var(--line);z-index:10}.brand{display:flex;align-items:center;gap:11px;padding:4px 7px 17px;border-bottom:1px solid var(--line)}.brand-mark{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:var(--gold2);font-size:26px;font-weight:900;background:linear-gradient(145deg,#244a79,#0a1830);border:1px solid #ffd38099}.brand b{font-size:18px}.brand small{display:block;color:var(--muted);font-size:9px}.nav-label{color:#718bad;font-size:10px;padding:0 10px}.nav{display:grid;gap:7px}.nav button{border:1px solid transparent;border-radius:12px;background:none;color:#c5d4eb;text-align:right;padding:11px 12px;font-size:12px}.nav button:hover,.nav button.active{background:linear-gradient(100deg,#1477e63b,#e9b95714);border-color:#e9b95755;color:var(--gold2)}.sidebar-foot{margin-top:auto;border:1px solid var(--line);border-radius:12px;padding:11px;font-size:10px;color:var(--muted)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-left:7px}.dot.off{background:var(--red)}main{min-width:0;padding:24px clamp(13px,3vw,40px) 35px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;gap:10px}.top h1{font-size:20px;margin:0}.top p{font-size:10px;color:var(--muted);margin:3px 0}.top-actions{display:flex;gap:8px}.btn,.icon-btn{border:1px solid var(--line);border-radius:12px;padding:9px 13px;background:var(--panel);color:#d9e6fa;font-size:11px}.btn.gold{background:linear-gradient(115deg,#d79b39,#ffe3a5);border:0;color:#211707;font-weight:800}.icon-btn{width:40px;height:40px}.page{display:none}.page.active{display:block;animation:appear .2s ease}@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}.panel{background:linear-gradient(145deg,#0e224df0,#071225f5);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}.hero{display:grid;grid-template-columns:1.1fr .9fr;overflow:hidden;min-height:310px;background:radial-gradient(ellipse at 75% 45%,#007cff33,transparent 42%),linear-gradient(115deg,#09162d,#102d56 57%,#08162e)}.hero-copy{padding:clamp(22px,4vw,40px)}.eyebrow{display:inline-block;border:1px solid #e9b95755;border-radius:30px;padding:6px 11px;color:var(--gold2);font-size:10px}.hero h2{font-size:clamp(34px,5vw,54px);line-height:1.35;margin:16px 0 8px}.gold-text{color:var(--gold2)}.hero p{font-size:12px;color:#c6d7f0;line-height:2}.hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}.hero-visual{display:grid;place-items:center;position:relative;min-height:260px}.orbit{position:absolute;width:250px;aspect-ratio:1;border-radius:50%;border:1px solid #36b1ff77;box-shadow:0 0 55px #007fff24,inset 0 0 45px #007fff19}.orbit:before{content:"";position:absolute;inset:22px;border:1px dashed #ffcc7355;border-radius:50%}.robot{position:relative;width:140px;height:175px;border-radius:75px 75px 30px 30px;display:grid;place-items:center;background:linear-gradient(145deg,#244e7b,#0a1931);border:1px solid #ffd38099;color:var(--gold2);font-size:78px;font-weight:900;box-shadow:0 0 45px #0087ff40}.robot-label{position:absolute;bottom:22px;color:var(--gold2);font-size:11px}.stats,.services,.cards{display:grid;gap:11px;margin-top:14px}.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:13px 15px}.stat strong{display:block;color:var(--gold2);font-size:18px}.stat span{font-size:10px;color:var(--muted)}.section-title{margin:24px 0 12px}.section-title h2{font-size:17px;margin:0}.section-title p{font-size:10px;color:var(--muted);margin:3px 0}.services{grid-template-columns:repeat(4,minmax(0,1fr))}.service{padding:15px;text-align:right;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#11294b,#09172e);color:var(--text);min-height:110px}.service:hover{border-color:#39c7ff99;transform:translateY(-2px)}.service strong{display:block;font-size:12px}.service small{font-size:9px;color:var(--muted)}.intro{margin:0 0 15px}.intro h2{font-size:22px;margin:0}.intro p{font-size:11px;color:var(--muted);margin:4px 0}.chat-layout{display:grid;grid-template-columns:minmax(0,1fr) 235px;gap:13px}.chat{min-height:570px;display:flex;flex-direction:column;overflow:hidden}.chat-head{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.chat-person{display:flex;align-items:center;gap:10px}.mini{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#1c4778,#0b1930);border:1px solid #e9b95766;color:var(--gold2);font-weight:900}.chat-person b{font-size:12px}.chat-person small{display:block;color:var(--muted);font-size:9px}.messages{padding:17px;display:flex;flex-direction:column;gap:11px;flex:1;min-height:370px;max-height:520px;overflow:auto}.welcome{text-align:center;margin:auto;color:var(--muted);font-size:11px;line-height:2}.welcome-mark{width:55px;height:55px;border-radius:18px;display:grid;place-items:center;margin:0 auto 10px;color:var(--gold2);font-size:27px;background:linear-gradient(145deg,#1c4778,#0b1930);border:1px solid #e9b95766}.message{max-width:88%;padding:10px 13px;border-radius:14px;font-size:11px;line-height:1.95;white-space:pre-wrap;overflow-wrap:anywhere}.message.user{align-self:flex-start;background:#123967;border:1px solid #39a4ff33;border-bottom-left-radius:4px}.message.assistant{align-self:flex-end;background:#172b46;border:1px solid #e9b95733;border-bottom-right-radius:4px}.meta{display:block;font-size:9px;color:#91a8c8;margin-top:5px}.composer{padding:12px;border-top:1px solid var(--line);background:#040e1d88}.composer-row{display:flex;gap:8px;align-items:center;padding:7px;border:1px solid #539bff44;border-radius:15px;background:#061329}#messageInput{flex:1;min-width:0;min-height:42px;max-height:120px;resize:vertical;border:0;outline:0;background:transparent;color:white;padding:9px;font-size:11px}#messageInput::placeholder{color:#7189aa}.send{width:43px;height:43px;border:0;border-radius:12px;background:linear-gradient(135deg,#d99d3c,#ffe2a0);color:#231708;font-size:18px;font-weight:900}.voice-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.voice-btn{border:1px solid #e9b95777;border-radius:14px;padding:11px 17px;background:linear-gradient(120deg,#17375e,#0b1b34);color:var(--gold2);font-size:11px;font-weight:800;display:flex;align-items:center;gap:9px}.voice-btn.listening{background:linear-gradient(120deg,#7b2638,#3b1421);border-color:#ff657b;color:#fff}.voice-indicator{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor}.voice-status{font-size:10px;color:var(--muted)}.side{display:grid;gap:12px;align-content:start}.side-card{padding:14px}.side-card h3{font-size:12px;color:var(--gold2);margin:0 0 10px}.history{display:grid;gap:6px;max-height:240px;overflow:auto}.history button{padding:8px;text-align:right;background:#08172d;border:1px solid var(--line);border-radius:9px;color:#d7e5f8;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.specialists,.about-grid,.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile{padding:17px;text-align:right;background:linear-gradient(120deg,#11294b,#09172e);border:1px solid var(--line);border-radius:15px;color:var(--text)}.tile b{display:block;font-size:12px}.tile small{font-size:9px;color:var(--muted)}.about-card,.setting-card{padding:18px}.about-card h3,.setting-card h3{font-size:13px;color:var(--gold2);margin:0 0 8px}.about-card p,.setting-card p{font-size:10px;color:#bfd0e8;line-height:2;margin:0}.founder{text-align:center;padding:23px;margin-top:13px}.founder h2{color:var(--gold2);margin:0}.founder p{font-size:10px;color:var(--muted)}.field{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#061329;color:white;direction:ltr;text-align:left;font-size:11px}.result{font-size:10px;color:var(--gold2);margin-top:9px}.status{font-size:10px;color:var(--muted)}footer{text-align:center;border-top:1px solid var(--line);margin-top:28px;padding:16px;color:#6f86a7;font-size:9px}footer b{color:var(--gold2)}
-@media(max-width:1050px){.services{grid-template-columns:repeat(2,1fr)}.chat-layout{grid-template-columns:minmax(0,1fr) 205px}}
-@media(max-width:760px){.app{display:block;padding-bottom:68px}.sidebar{position:fixed;top:auto;bottom:0;right:0;left:0;width:100%;height:64px;padding:4px 5px;border:0;border-top:1px solid var(--line);background:#040c1af2}.brand,.nav-label,.sidebar-foot{display:none}.nav{height:100%;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.nav button{padding:5px 1px;text-align:center;font-size:8px}.main{padding:13px 11px 25px}.hero{grid-template-columns:1fr}.hero-copy{padding:21px 18px 3px}.hero-visual{min-height:220px}.orbit{width:205px}.robot{width:115px;height:145px;font-size:65px}.robot-label{bottom:6px}.chat-layout{grid-template-columns:1fr}.side{grid-template-columns:1fr}.messages{min-height:330px;max-height:55vh}.specialists,.about-grid,.settings-grid{grid-template-columns:1fr}.top h1{font-size:15px}.top p{display:none}.top-actions .btn{font-size:9px;padding:8px}.voice-row{align-items:flex-start;flex-direction:column}.stats{gap:6px}.stat{padding:10px}.stat strong{font-size:15px}}
+:root{
+ --bg:#070c17;--panel:#101a2b;--panel2:#152238;
+ --gold:#d9b367;--gold2:#f6dfaa;--silver:#cbd5e1;
+ --muted:#8997ac;--line:#d9b36726;--green:#55d6a2;
+ --red:#ed6977;--white:#f7f8fb;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:
+ radial-gradient(ellipse at 50% -20%,#263b5b55,transparent 55%),
+ var(--bg);color:var(--white);
+ font-family:Cairo,Arial,sans-serif;min-height:100vh
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh}
+.sidebar{
+ position:fixed;right:0;top:0;bottom:0;width:245px;
+ background:#0a1221f5;border-left:1px solid var(--line);
+ padding:23px 16px;display:flex;flex-direction:column;
+ z-index:20;backdrop-filter:blur(18px)
+}
+.brand{display:flex;align-items:center;gap:12px;padding:5px 7px 30px}
+.brand-icon{
+ width:48px;height:48px;border-radius:15px;
+ display:grid;place-items:center;font-size:25px;color:var(--gold2);
+ border:1px solid #d9b36788;
+ background:linear-gradient(145deg,#35445c,#111b2c);
+ box-shadow:0 0 25px #d9b36720
+}
+.brand-name{font-weight:900;font-size:20px;letter-spacing:2px}
+.brand-sub{font-size:9px;color:var(--muted);letter-spacing:2px}
+.nav-label{font-size:10px;color:#66758c;padding:12px}
+.nav-btn{
+ width:100%;padding:12px;border:1px solid transparent;
+ background:transparent;color:#aab7ca;border-radius:12px;
+ text-align:right;display:flex;align-items:center;gap:12px;
+ margin:3px 0;font-size:13px;transition:.2s
+}
+.nav-btn:hover,.nav-btn.active{
+ background:linear-gradient(90deg,#d9b36720,#d9b36705);
+ border-color:var(--line);color:var(--gold2)
+}
+.nav-icon{font-size:19px;width:23px;text-align:center}
+.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:16px}
+.owner{display:flex;align-items:center;gap:10px}
+.owner-avatar{
+ width:39px;height:39px;border-radius:13px;
+ display:grid;place-items:center;background:#26354c;color:var(--gold2)
+}
+.owner b{font-size:12px}.owner small{display:block;color:var(--muted);font-size:10px}
+.main{margin-right:245px;min-height:100vh}
+.topbar{
+ height:70px;position:sticky;top:0;z-index:10;
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 30px;background:#080e1bdc;
+ border-bottom:1px solid var(--line);backdrop-filter:blur(15px)
+}
+.top-title{font-size:14px;font-weight:800}
+.top-right{display:flex;align-items:center;gap:13px}
+.connection{font-size:10px;color:var(--green);display:flex;align-items:center;gap:7px}
+.connection i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green)}
+.small-btn{
+ width:37px;height:37px;border:1px solid var(--line);
+ background:#142137;color:var(--gold2);border-radius:11px
+}
+.content{max-width:1250px;margin:auto;padding:28px}
+.page{display:none;animation:show .3s ease}
+.page.active{display:block}
+@keyframes show{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.hero{
+ border:1px solid var(--line);border-radius:24px;
+ min-height:300px;padding:35px;
+ background:linear-gradient(115deg,#172943,#0e192b 65%,#1d2635);
+ display:flex;align-items:center;justify-content:space-between;overflow:hidden;
+ position:relative
+}
+.hero:after{
+ content:"";position:absolute;width:330px;height:330px;border-radius:50%;
+ border:1px solid #d9b36720;left:-100px;top:-160px;
+ box-shadow:0 0 0 35px #d9b36708,0 0 0 75px #d9b36706
+}
+.hero-copy{position:relative;z-index:2;max-width:600px}
+.eyebrow{font-size:10px;color:var(--gold);letter-spacing:3px;font-weight:800}
+.hero h1{font-size:35px;line-height:1.5;margin:12px 0 5px}
+.hero h1 span{color:var(--gold2)}
+.hero p{color:#aebbd0;font-size:13px;line-height:2;margin:8px 0 20px}
+.gold-btn{
+ border:0;border-radius:12px;padding:12px 22px;
+ color:#151c28;font-weight:900;
+ background:linear-gradient(130deg,#f7e2ae,#c79c4d);
+ box-shadow:0 8px 25px #d9b36720
+}
+.hero-robot{width:250px;height:260px;position:relative;z-index:2}
+#hero3d{width:100%;height:100%}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:18px 0}
+.stat{
+ border:1px solid var(--line);background:#111c2e;border-radius:15px;
+ padding:17px;display:flex;align-items:center;gap:12px
+}
+.stat-icon{
+ width:40px;height:40px;border-radius:12px;background:#d9b36715;
+ display:grid;place-items:center;color:var(--gold2);font-size:19px
+}
+.stat small{display:block;color:var(--muted);font-size:10px}
+.stat b{font-size:13px}
+.section-title{font-size:17px;margin:27px 0 13px}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.quick{
+ border:1px solid var(--line);border-radius:15px;padding:18px;
+ background:linear-gradient(145deg,#142239,#0e1829);
+ color:white;text-align:right
+}
+.quick:hover{border-color:#d9b36788;transform:translateY(-2px)}
+.quick strong{display:block;font-size:13px;margin:7px 0}
+.quick small{color:var(--muted);font-size:10px}
+.quick span{font-size:22px;color:var(--gold2)}
+/* Voice call */
+.call-shell{
+ min-height:calc(100dvh - 126px);border:1px solid var(--line);
+ border-radius:23px;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 36%,#25395755,transparent 55%),#0b1423;
+ display:flex;flex-direction:column;position:relative
+}
+.call-head{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:17px 22px;border-bottom:1px solid var(--line)
+}
+.call-head b{font-size:13px}
+.call-head small{display:block;color:var(--muted);font-size:10px}
+.call-state{font-size:11px;color:var(--green)}
+.call-stage{
+ flex:1;min-height:370px;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;padding:20px;position:relative
+}
+.robot-stage{
+ width:min(370px,80vw);height:330px;position:relative;
+ display:grid;place-items:center
+}
+#call3d{width:100%;height:100%;display:block}
+.robot-ring{
+ position:absolute;width:270px;height:270px;border:1px solid #d9b36733;
+ border-radius:50%;pointer-events:none;
+ box-shadow:0 0 55px #d9b36710,inset 0 0 45px #d9b36708
+}
+.robot-ring:before,.robot-ring:after{
+ content:"";position:absolute;border:1px solid #d9b36719;border-radius:50%;
+ inset:17px
+}
+.robot-ring:after{inset:-17px;border-style:dashed;animation:spin 30s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.call-name{text-align:center;margin-top:-4px}
+.call-name h2{font-size:22px;margin:0;color:var(--gold2)}
+.call-name p{font-size:11px;color:var(--muted);margin:4px}
+.speaking-bars{height:24px;display:flex;align-items:center;justify-content:center;gap:4px;margin:12px}
+.speaking-bars i{width:3px;height:6px;background:var(--gold);border-radius:4px;transition:.2s}
+.speaking-bars.active i{animation:wave .65s ease-in-out infinite alternate}
+.speaking-bars i:nth-child(2n){animation-delay:.2s}
+.speaking-bars i:nth-child(3n){animation-delay:.4s}
+@keyframes wave{to{height:22px}}
+.call-status{font-size:11px;color:#a8b5c8;text-align:center;min-height:22px}
+.call-controls{
+ display:flex;align-items:center;justify-content:center;gap:20px;
+ padding:22px 15px 27px;border-top:1px solid var(--line);
+ background:#0c1728
+}
+.call-control{
+ width:55px;height:55px;border-radius:50%;border:1px solid var(--line);
+ background:#1b2a40;color:var(--silver);font-size:20px
+}
+.call-control.main-control{
+ width:72px;height:72px;background:linear-gradient(135deg,#f3d99f,#bd9144);
+ color:#121a27;border:0;font-size:25px;box-shadow:0 0 30px #d9b36733
+}
+.call-control.end{background:#672d3a;border-color:#9e4556;color:white}
+.call-control:disabled{opacity:.4;cursor:not-allowed}
+.call-transcript{
+ max-width:650px;width:90%;max-height:115px;overflow:auto;
+ background:#111e31;border:1px solid var(--line);border-radius:13px;
+ padding:10px 15px;margin-top:12px;color:#cbd5e1;font-size:11px;
+ line-height:2;text-align:center
+}
+.chat-box{
+ border:1px solid var(--line);border-radius:20px;overflow:hidden;
+ background:#0c1525;min-height:calc(100dvh - 125px);
+ display:flex;flex-direction:column
+}
+.chat-head{padding:14px 18px;border-bottom:1px solid var(--line);font-size:13px}
+.messages{padding:20px;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px;min-height:300px}
+.message{max-width:82%;display:flex;flex-direction:column;gap:4px}
+.message.user{align-self:flex-start}
+.message.ai{align-self:flex-end}
+.bubble{padding:12px 15px;border-radius:15px;font-size:12px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere}
+.user .bubble{background:#263650;border:1px solid #43516a}
+.ai .bubble{background:#15243a;border:1px solid var(--line)}
+.msg-label{font-size:9px;color:var(--muted);padding:0 5px}
+.composer{display:flex;gap:9px;padding:13px;border-top:1px solid var(--line)}
+.composer textarea{
+ flex:1;min-height:47px;max-height:120px;resize:none;
+ border:1px solid #2a3b55;background:#111e31;color:white;
+ border-radius:12px;padding:11px;outline:none;font-size:12px
+}
+.send{
+ width:48px;border:0;border-radius:12px;
+ background:linear-gradient(130deg,#f3d99f,#c49a4a);font-size:20px;color:#172033
+}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.info-card{padding:22px;background:#111d30;border:1px solid var(--line);border-radius:16px}
+.info-card h3{font-size:14px;color:var(--gold2)}
+.info-card p{font-size:11px;color:#aab6c8;line-height:2}
+.about{
+ padding:28px;border:1px solid var(--line);border-radius:20px;
+ background:linear-gradient(145deg,#182943,#0d1728)
+}
+.about h2{color:var(--gold2)}
+.about p{font-size:13px;line-height:2.4;color:#b6c2d2}
+.settings{
+ background:#111d30;border:1px solid var(--line);padding:20px;
+ border-radius:15px;margin-bottom:13px
+}
+.settings h3{font-size:13px}
+.settings p{font-size:11px;color:var(--muted)}
+.settings input{width:100%;padding:11px;background:#0a1424;color:white;border:1px solid #30415a;border-radius:10px;direction:ltr}
+.settings button{margin-top:12px;padding:9px 17px;border:0;border-radius:9px;background:var(--gold);font-weight:800}
+.toast{
+ position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+ padding:12px 18px;background:#1b2b43;border:1px solid var(--line);
+ border-radius:12px;font-size:11px;z-index:80;display:none
+}
+@media(max-width:850px){
+ .sidebar{width:70px;padding:16px 8px}
+ .brand{justify-content:center;padding:5px 0 25px}
+ .brand-text,.nav-label,.nav-text,.owner-info{display:none}
+ .nav-btn{justify-content:center;padding:13px 3px}
+ .main{margin-right:70px}
+ .owner{justify-content:center}
+ .topbar{padding:0 17px}
+ .content{padding:18px}
+}
+@media(max-width:600px){
+ .topbar{height:60px}
+ .content{padding:12px}
+ .hero{padding:20px;min-height:250px}
+ .hero h1{font-size:25px}
+ .hero p{font-size:10px}
+ .hero-robot{width:115px;height:170px}
+ .stats{gap:7px}
+ .stat{padding:10px 7px;display:block}
+ .stat-icon{width:30px;height:30px;margin-bottom:7px}
+ .stat b{font-size:10px}
+ .stat small{font-size:9px}
+ .quick-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+ .quick{padding:12px}
+ .quick strong{font-size:11px}
+ .call-shell{min-height:calc(100dvh - 86px)}
+ .call-stage{min-height:330px;padding:10px}
+ .robot-stage{height:300px;width:100%}
+ .robot-ring{width:230px;height:230px}
+ .call-controls{gap:14px;padding:18px 10px 23px}
+ .call-control{width:49px;height:49px}
+ .call-control.main-control{width:65px;height:65px}
+ .cards{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar">
- <div class="brand"><div class="brand-mark">M</div><div><b>MIHWAR AI</b><small>منظومة الذكاء الاصطناعي</small></div></div>
+ <div class="brand">
+  <div class="brand-icon">م</div>
+  <div class="brand-text">
+   <div class="brand-name">MIHWAR</div>
+   <div class="brand-sub">INTELLIGENCE SYSTEM</div>
+  </div>
+ </div>
  <div class="nav-label">القائمة الرئيسية</div>
- <nav class="nav">
-  <button class="active" data-page="home">⌂ الرئيسية</button>
-  <button data-page="chat">▤ المحادثة</button>
-  <button data-page="specialists">✧ المساعدون</button>
-  <button data-page="about">ⓘ حول المنظومة</button>
-  <button data-page="settings">⚙ الإعدادات</button>
- </nav>
- <div class="sidebar-foot"><span class="dot" id="sideDot"></span><span id="sideStatus">جارٍ فحص MIHWAR CORE</span><br><br>MIHWAR AI · © 2026</div>
+ <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span><span class="nav-text">الرئيسية</span></button>
+ <button class="nav-btn" data-page="voice"><span class="nav-icon">◉</span><span class="nav-text">المحادثة الصوتية</span></button>
+ <button class="nav-btn" data-page="chat"><span class="nav-icon">◈</span><span class="nav-text">المحادثة النصية</span></button>
+ <div class="nav-label">المنظومة</div>
+ <button class="nav-btn" data-page="assistants"><span class="nav-icon">✧</span><span class="nav-text">المساعدون</span></button>
+ <button class="nav-btn" data-page="about"><span class="nav-icon">ⓘ</span><span class="nav-text">حول المنظومة</span></button>
+ <button class="nav-btn" data-page="settings"><span class="nav-icon">⚙</span><span class="nav-text">الإعدادات</span></button>
+ <div class="side-bottom">
+  <div class="owner">
+   <div class="owner-avatar">م</div>
+   <div class="owner-info"><b>مِحور البحري</b><small>المساعد الرسمي</small></div>
+  </div>
+ </div>
 </aside>
-<main>
-<header class="top">
- <div><h1 id="pageTitle">الرئيسية</h1><p>منظومة الذكاء الاصطناعي متعددة المجالات</p></div>
- <div class="top-actions"><button class="btn" id="newTop">＋ محادثة جديدة</button><button class="icon-btn" data-go="settings" aria-label="الإعدادات">⚙</button></div>
+
+<main class="main">
+<header class="topbar">
+ <div class="top-title" id="pageTitle">الرئيسية</div>
+ <div class="top-right">
+  <div class="connection"><i></i><span id="connectionText">جاهز</span></div>
+  <button class="small-btn" id="newChat" title="محادثة جديدة">＋</button>
+ </div>
 </header>
 
-<section class="page active" id="page-home">
- <div class="hero panel">
-  <div class="hero-copy"><span class="eyebrow">✦ INTELLIGENCE · CREATIVITY · TECHNOLOGY</span><h2>مرحباً بك في<br><span class="gold-text">مِحور البحري</span></h2><p>منظومة ذكية تجمع المساعدة العامة والتخصصات الرقمية في تجربة واحدة. ابدأ محادثتك النصية أو تحدث مباشرةً إلى مِحور.</p><div class="hero-actions"><button class="btn gold" data-go="chat">ابدأ المحادثة ←</button><button class="btn" data-go="specialists">استكشف المساعدين</button></div></div>
-  <div class="hero-visual"><div class="orbit"></div><div class="robot">M</div><div class="robot-label">مِحور · وجه المنظومة</div></div>
- </div>
- <div class="stats"><div class="stat panel"><strong>08</strong><span>مجالات ذكية</span></div><div class="stat panel"><strong>CORE</strong><span>نواة مركزية</span></div><div class="stat panel"><strong id="chatCount">0</strong><span>محادثات محفوظة</span></div></div>
- <div class="section-title"><h2>استكشف مجالات المنظومة</h2><p>اختر المجال الذي تريد العمل فيه.</p></div>
- <div class="services">
-  <button class="service" data-service="البرمجة"><strong>⌘ البرمجة والتقنية</strong><small>مواقع وتطبيقات وحلول تقنية</small></button>
-  <button class="service" data-service="التصميم"><strong>✧ التصميم والإبداع</strong><small>هويات وواجهات ومحتوى بصري</small></button>
-  <button class="service" data-service="التعليم"><strong>▤ التعليم والتدريب</strong><small>شرح وتعلم وتطبيق عملي</small></button>
-  <button class="service" data-service="البحث"><strong>⌕ البحث والتحليل</strong><small>تنظيم المعلومات وتحليلها</small></button>
-  <button class="service" data-service="الأعمال"><strong>▥ الأعمال والإدارة</strong><small>تخطيط وتنظيم وإنتاجية</small></button>
-  <button class="service" data-service="الوسائط"><strong>▷ الوسائط والمحتوى</strong><small>أفكار ومحتوى رقمي</small></button>
-  <button class="service" data-service="الصوت"><strong>♫ الصوت والتفاعل</strong><small>المحادثة الصوتية</small></button>
-  <button class="service" data-service="المساعد العام"><strong>✦ المساعد العام</strong><small>مساعدة متعددة المجالات</small></button>
- </div>
- <div class="section-title"><h2>حالة النواة المركزية</h2><p class="status" id="homeStatus">جارٍ التحقق من الاتصال…</p></div>
-</section>
-
-<section class="page" id="page-chat">
- <div class="intro"><h2>محادثة <span class="gold-text">مِحور</span></h2><p>اكتب رسالتك أو اضغط زر التحدث مرة واحدة. عند انتهاء كلامك سيُرسل تلقائياً.</p></div>
- <div class="chat-layout">
-  <div class="chat panel">
-   <div class="chat-head"><div class="chat-person"><div class="mini">M</div><div><b>مِحور البحري</b><small id="chatSubtitle">المساعد الذكي · محادثة جديدة</small></div></div><button class="btn" id="clearChat">مسح المحادثة</button></div>
-   <div class="messages" id="messages"><div class="welcome"><div class="welcome-mark">M</div><b class="gold-text">أهلاً بك، أنا مِحور</b><p>كيف يمكنني مساعدتك اليوم؟</p></div></div>
-   <div class="composer">
-    <div class="composer-row"><textarea id="messageInput" rows="1" placeholder="اكتب رسالتك إلى مِحور..."></textarea><button class="send" id="sendButton" aria-label="إرسال">➤</button></div>
-    <div class="voice-row"><button class="voice-btn" id="voiceButton" type="button"><span class="voice-indicator"></span><span id="voiceButtonText">تحدث إلى مِحور</span></button><span class="voice-status" id="voiceStatus" aria-live="polite">اضغط الزر وابدأ الكلام؛ الإرسال تلقائي عند انتهائك.</span></div>
-   </div>
+<div class="content">
+<section class="page active" id="home">
+ <div class="hero">
+  <div class="hero-copy">
+   <div class="eyebrow">THE NEXT GENERATION OF AI</div>
+   <h1>مرحباً بك في <span>مِحور</span></h1>
+   <p>عالمك الذكي، حيث تلتقي المعرفة بالتقنية والإبداع. تحدث مع مِحور صوتياً أو كتابياً.</p>
+   <button class="gold-btn" id="goVoice">ابدأ مكالمة مع مِحور ◉</button>
   </div>
-  <aside class="side"><div class="side-card panel"><h3>المحادثات السابقة</h3><div class="history" id="historyList"></div></div><div class="side-card panel"><h3>المجال الحالي</h3><p id="currentService">المساعد العام</p></div></aside>
+  <div class="hero-robot"><canvas id="hero3d"></canvas></div>
+ </div>
+ <div class="stats">
+  <div class="stat"><div class="stat-icon">◉</div><div><small>المساعد الرسمي</small><b>مِحور البحري</b></div></div>
+  <div class="stat"><div class="stat-icon">✧</div><div><small>التواصل</small><b>صوتي ونصي</b></div></div>
+  <div class="stat"><div class="stat-icon">◎</div><div><small>حالة الواجهة</small><b>جاهزة</b></div></div>
+ </div>
+ <h2 class="section-title">ابدأ من هنا</h2>
+ <div class="quick-grid">
+  <button class="quick" data-goto="voice"><span>◉</span><strong>مكالمة صوتية</strong><small>تحدث مباشرة مع مِحور</small></button>
+  <button class="quick" data-goto="chat"><span>◈</span><strong>محادثة نصية</strong><small>اكتب سؤالك واحصل على رد</small></button>
+  <button class="quick" data-goto="assistants"><span>✧</span><strong>المساعدون</strong><small>مجالات المنظومة</small></button>
  </div>
 </section>
 
-<section class="page" id="page-specialists">
- <div class="intro"><h2>المساعدون <span class="gold-text">المتخصصون</span></h2><p>اختر مجالاً لبدء محادثة موجهة إليه.</p></div>
- <div class="specialists">
-  <button class="tile" data-service="المساعد العام"><b>MIHWAR CORE</b><small>المساعد المركزي العام</small></button>
-  <button class="tile" data-service="البرمجة"><b>MIHWAR CODE</b><small>البرمجة وتطوير التطبيقات</small></button>
-  <button class="tile" data-service="التصميم"><b>MIHWAR DESIGN</b><small>التصميم والإبداع والواجهات</small></button>
-  <button class="tile" data-service="التعليم"><b>MIHWAR EDU</b><small>التعليم والتدريب</small></button>
-  <button class="tile" data-service="الأعمال"><b>MIHWAR BUSINESS</b><small>الأعمال والإدارة</small></button>
-  <button class="tile" data-service="البحث"><b>MIHWAR RESEARCH</b><small>البحث والتحليل</small></button>
-  <button class="tile" data-service="الوسائط"><b>MIHWAR MEDIA</b><small>الإعلام والمحتوى</small></button>
-  <button class="tile" data-service="الصوت"><b>MIHWAR VOICE</b><small>الصوت والتفاعل</small></button>
+<section class="page" id="voice">
+ <div class="call-shell">
+  <div class="call-head">
+   <div><b>مكالمة MIHWAR AI</b><small>المساعد الذكي الرسمي</small></div>
+   <div class="call-state" id="callState">● جاهز للاتصال</div>
+  </div>
+  <div class="call-stage">
+   <div class="robot-stage">
+    <div class="robot-ring"></div>
+    <canvas id="call3d"></canvas>
+   </div>
+   <div class="call-name">
+    <h2>مِحور البحري</h2>
+    <p>MIHWAR AI ASSISTANT</p>
+   </div>
+   <div class="speaking-bars" id="soundBars">
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+   </div>
+   <div class="call-status" id="callStatus">اضغط زر الاتصال لبدء المحادثة الصوتية</div>
+   <div class="call-transcript" id="transcript">ستظهر كلماتك وردود مِحور هنا أثناء المحادثة.</div>
+  </div>
+  <div class="call-controls">
+   <button class="call-control" id="muteBtn" title="إيقاف صوت الرد">🔊</button>
+   <button class="call-control main-control" id="callBtn" title="ابدأ الاتصال">☎</button>
+   <button class="call-control end" id="endBtn" title="إنهاء الاتصال">✕</button>
+  </div>
  </div>
 </section>
 
-<section class="page" id="page-about">
- <div class="intro"><h2>حول <span class="gold-text">MIHWAR AI</span></h2><p>تعرف على الرؤية والرسالة والمكونات.</p></div>
- <div class="about-grid">
-  <article class="about-card panel"><h3>رؤية المنظومة</h3><p>بناء منظومة ذكاء اصطناعي متعددة المجالات تجمع المساعدات والأدوات والخدمات الرقمية ضمن تجربة واحدة مترابطة وقابلة للتوسع.</p></article>
-  <article class="about-card panel"><h3>MIHWAR CORE</h3><p>النواة المركزية التي تربط واجهة MIHWAR AI بخدمة الذكاء الاصطناعي وتدير طلبات المحادثة.</p></article>
-  <article class="about-card panel"><h3>مجالات العمل</h3><p>البرمجة، التصميم، التعليم، البحث، الأعمال، الوسائط، الصوت، والمساعدة العامة.</p></article>
-  <article class="about-card panel"><h3>شخصية مِحور</h3><p>مِحور هو الوجه الذكي للمنظومة، ويمكن تطوير الشخصية البصرية وإضافة نموذج ثلاثي الأبعاد لاحقاً.</p></article>
+<section class="page" id="chat">
+ <div class="chat-box">
+  <div class="chat-head">◈ &nbsp; المحادثة النصية مع مِحور</div>
+  <div class="messages" id="messages">
+   <div class="message ai"><div class="bubble">أهلاً بك، أنا مِحور البحري. كيف يمكنني مساعدتك؟</div><span class="msg-label">مِحور</span></div>
+  </div>
+  <div class="composer">
+   <textarea id="messageInput" placeholder="اكتب رسالتك إلى مِحور..." rows="1"></textarea>
+   <button class="send" id="sendBtn">➤</button>
+  </div>
  </div>
- <div class="founder panel"><h2>بشار البحري</h2><p>مؤسس منظومة MIHWAR AI</p><b class="gold-text">«مِحور هو وجه المنظومة، وبشار البحري هو مؤسسها.»</b></div>
 </section>
 
-<section class="page" id="page-settings">
- <div class="intro"><h2>إعدادات <span class="gold-text">المنظومة</span></h2><p>إدارة الاتصال والبيانات المحلية.</p></div>
- <div class="settings-grid">
-  <div class="setting-card panel"><h3>اتصال MIHWAR CORE</h3><label for="apiUrl" class="status">رابط الخادم</label><input class="field" id="apiUrl" type="url" autocomplete="url"><p>لا تضع مفاتيح API السرية في هذا الحقل.</p><div style="display:flex;gap:8px;margin-top:12px"><button class="btn gold" id="saveApi">حفظ الرابط</button><button class="btn" id="testApi">اختبار الاتصال</button></div><div class="result" id="testResult"></div></div>
-  <div class="setting-card panel"><h3>إدارة المحادثات</h3><p>المحادثات محفوظة محلياً على هذا الجهاز في المتصفح.</p><button class="btn" id="exportChats" style="margin-top:12px">تصدير المحادثات</button><button class="btn" id="deleteChats" style="margin:12px 8px 0 0">حذف الكل</button></div>
-  <div class="setting-card panel"><h3>التفاعل الصوتي</h3><p>يستخدم زر التحدث ميزة التعرف على الكلام المتاحة في المتصفح. يتطلب عادةً Chrome واتصالاً آمناً عبر HTTPS وإذن الميكروفون.</p></div>
-  <div class="setting-card panel"><h3>معلومات الإصدار</h3><p>MIHWAR AI<br>واجهة عربية متجاوبة RTL<br>نسخة واجهة جديدة</p></div>
+<section class="page" id="assistants">
+ <h2 class="section-title">مجالات MIHWAR AI</h2>
+ <div class="cards">
+  <div class="info-card"><h3>⌘ المساعد التقني</h3><p>البرمجة وتطوير المواقع والتطبيقات وحل المشكلات التقنية.</p></div>
+  <div class="info-card"><h3>✧ المساعد الإبداعي</h3><p>التصميم والهوية البصرية والإعلانات وتجربة المستخدم.</p></div>
+  <div class="info-card"><h3>▤ المساعد التعليمي</h3><p>التعليم والتدريب واللغات والمهارات الرقمية.</p></div>
+  <div class="info-card"><h3>⌕ البحث والتحليل</h3><p>تنظيم المعلومات والتحليل والتلخيص والمقارنة.</p></div>
+ </div>
+ <p style="color:var(--muted);font-size:11px">هذه مجالات المنظومة، والمحادثة حالياً تمر عبر المساعد المركزي مِحور.</p>
+</section>
+
+<section class="page" id="about">
+ <div class="about">
+  <div class="eyebrow">ABOUT MIHWAR</div>
+  <h2>منظومة MIHWAR AI</h2>
+  <p>منظومة ذكاء اصطناعي متعددة المجالات، صُممت لتجمع المعرفة والتقنية والإبداع ضمن تجربة موحدة قابلة للتطوير والتوسع.</p>
+  <p>تقوم المنظومة على نواة مركزية تربط الواجهة بالمساعد الذكي، وتتيح مستقبلاً إضافة مساعدين وخدمات متخصصة.</p>
+  <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+  <p style="color:var(--gold2);font-weight:800">مِحور هو وجه المنظومة، وبشار البحري هو مؤسسها.</p>
  </div>
 </section>
-<footer><b>MIHWAR AI</b> — مِحور هو وجه المنظومة، وبشار البحري هو مؤسسها.<br>© 2026 جميع الحقوق محفوظة.</footer>
+
+<section class="page" id="settings">
+ <h2 class="section-title">إعدادات المنظومة</h2>
+ <div class="settings">
+  <h3>رابط النواة المركزية</h3>
+  <p>عنوان MIHWAR CORE.</p>
+  <input id="apiUrl" value="https://mihwar-core.aghdb3315.workers.dev">
+  <button id="saveApi">حفظ الرابط</button>
+ </div>
+ <div class="settings">
+  <h3>اختبار الاتصال</h3>
+  <p>اختبار الوصول إلى مسار الصحة في النواة.</p>
+  <button id="testApi">اختبار الاتصال</button>
+  <span id="testResult" style="font-size:11px;margin-right:8px"></span>
+ </div>
+ <div class="settings">
+  <h3>الصوت</h3>
+  <p>يتم استخدام الصوت المتاح في المتصفح لقراءة ردود مِحور.</p>
+  <button id="testVoice">تجربة صوت مِحور</button>
+ </div>
+</section>
+</div>
 </main>
 </div>
+<div class="toast" id="toast"></div>
+
+<!-- Three.js robot model -->
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+ }
+}
+</script>
+
+<script type="module">
+import * as THREE from "three";
+
+function createRobot(canvasId, scale=1){
+ const canvas=document.getElementById(canvasId);
+ if(!canvas) return null;
+
+ const scene=new THREE.Scene();
+ const camera=new THREE.PerspectiveCamera(35,1,.1,100);
+ camera.position.set(0,1.1,7.8);
+
+ const renderer=new THREE.WebGLRenderer({
+  canvas,alpha:true,antialias:true
+ });
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.35;
+
+ scene.add(new THREE.AmbientLight(0xffffff,1.5));
+ const goldLight=new THREE.PointLight(0xdcb765,35,12);
+ goldLight.position.set(3,4,4);scene.add(goldLight);
+ const blueLight=new THREE.PointLight(0x668fca,22,10);
+ blueLight.position.set(-3,1,3);scene.add(blueLight);
+
+ const robot=new THREE.Group();
+ robot.scale.setScalar(scale);
+ scene.add(robot);
+
+ const gold=new THREE.MeshStandardMaterial({
+  color:0xc9a45e,metalness:.85,roughness:.25
+ });
+ const dark=new THREE.MeshStandardMaterial({
+  color:0x1c2a40,metalness:.8,roughness:.27
+ });
+ const silver=new THREE.MeshStandardMaterial({
+  color:0xaebdce,metalness:.9,roughness:.23
+ });
+ const glass=new THREE.MeshPhysicalMaterial({
+  color:0x101d30,metalness:.5,roughness:.12,
+  clearcoat:1,clearcoatRoughness:.1
+ });
+ const eyeMat=new THREE.MeshStandardMaterial({
+  color:0xffd98a,emissive:0xffbd50,emissiveIntensity:3
+ });
+
+ function sphere(parent,material,pos,size){
+  const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),material);
+  mesh.position.set(...pos);mesh.scale.set(...size);parent.add(mesh);return mesh;
+ }
+ function box(parent,material,pos,size,r=.12){
+  const geo=new THREE.BoxGeometry(...size,5,5);
+  const mesh=new THREE.Mesh(geo,material);
+  mesh.position.set(...pos);parent.add(mesh);return mesh;
+ }
+ function cylinder(parent,material,pos,r1,r2,h){
+  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,32),material);
+  mesh.position.set(...pos);parent.add(mesh);return mesh;
+ }
+
+ // torso
+ const torso=box(robot,dark,[0,-1.05,0],[1.65,1.45,.75]);
+ box(robot,gold,[0,-.63,.405],[.75,.13,.055]);
+ sphere(robot,gold,[0,-1.12,.44],[.19,.19,.08]);
+ box(robot,silver,[0,-1.49,.405],[.55,.12,.055]);
+
+ // neck
+ cylinder(robot,gold,[0,-.22,0],.24,.24,.32);
+
+ // head assembly
+ const head=new THREE.Group();head.position.set(0,.75,0);robot.add(head);
+ sphere(head,dark,[0,0,0],[1.04,1.13,.82]);
+ sphere(head,silver,[0,.18,.02],[1.01,1.02,.79]);
+ sphere(head,glass,[0,.08,.16],[.94,.88,.73]);
+
+ // forehead gold crest
+ box(head,gold,[0,.88,.14],[.42,.13,.14],.04);
+ sphere(head,gold,[0,1.02,.12],[.12,.11,.12]);
+
+ // face glass
+ box(head,dark,[0,-.04,.79],[1.3,.55,.12]);
+ sphere(head,eyeMat,[-.36,.02,.86],[.12,.075,.055]);
+ sphere(head,eyeMat,[.36,.02,.86],[.12,.075,.055]);
+ // mouth
+ box(head,gold,[0,-.34,.83],[.3,.035,.04],.02);
+
+ // side ear pieces
+ for(const side of [-1,1]){
+  const ear=sphere(head,gold,[side*1.0,.03,0],[.18,.38,.27]);
+  sphere(head,silver,[side*1.07,.03,.08],[.09,.19,.18]);
+  cylinder(head,dark,[side*.98,-.85,0],.13,.13,.23);
+ }
+
+ // arms
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();
+  arm.position.set(side*.93,-.58,0);
+  robot.add(arm);
+  sphere(arm,gold,[side*.24,-.05,0],[.23,.23,.23]);
+  const upper=cylinder(arm,silver,[side*.28,-.37,0],.17,.2,.58);
+  upper.rotation.z=side*-.15;
+  sphere(arm,dark,[side*.31,-.69,0],[.2,.2,.2]);
+  const fore=cylinder(arm,gold,[side*.32,-.99,0],.13,.16,.48);
+  fore.rotation.z=side*.12;
+  sphere(arm,dark,[side*.32,-1.25,.02],[.19,.22,.18]);
+  arm.userData.side=side;
+  robot.userData["arm"+side]=arm;
+ }
+
+ // shoulder badges
+ for(const side of [-1,1]){
+  sphere(robot,gold,[side*.94,-.55,.08],[.23,.23,.22]);
+ }
+
+ // waist and legs
+ box(robot,gold,[0,-1.88,0],[1.15,.18,.64]);
+ for(const side of [-1,1]){
+  const leg=cylinder(robot,silver,[side*.39,-2.28,0],.19,.23,.7);
+  sphere(robot,dark,[side*.39,-2.66,.08],[.28,.19,.38]);
+  box(robot,gold,[side*.39,-2.78,.19],[.42,.08,.18]);
+ }
+
+ // floating circular emblem
+ const emblem=new THREE.Group();
+ emblem.position.set(0,-1.12,.49);robot.add(emblem);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.22,.025,12,48),gold);
+ emblem.add(ring);
+ const core=sphere(emblem,eyeMat,[0,0,.01],[.085,.085,.04]);
+
+ // decorative orbit
+ const orbit=new THREE.Mesh(
+  new THREE.TorusGeometry(1.75,.009,8,100),gold
+ );
+ orbit.rotation.x=1.15;orbit.position.y=-.6;robot.add(orbit);
+
+ const clock=new THREE.Clock();
+ let active=true;
+ function resize(){
+  const w=canvas.clientWidth||300;
+  const h=canvas.clientHeight||300;
+  renderer.setSize(w,h,false);
+  camera.aspect=w/h;camera.updateProjectionMatrix();
+ }
+ const observer=new ResizeObserver(resize);
+ observer.observe(canvas);resize();
+
+ function animate(){
+  if(!active)return;
+  requestAnimationFrame(animate);
+  const t=clock.getElapsedTime();
+  robot.position.y=Math.sin(t*1.5)*.055;
+  robot.rotation.y=Math.sin(t*.55)*.18;
+  head.rotation.y=Math.sin(t*.7)*.08;
+  head.rotation.x=Math.sin(t*.9)*.025;
+  emblem.rotation.z=t*.8;
+  orbit.rotation.z=t*.2;
+  robot.userData.arm1.rotation.z=Math.sin(t*1.2)*.04;
+  robot.userData.armMinus1.rotation.z=-Math.sin(t*1.2)*.04;
+  renderer.render(scene,camera);
+ }
+ animate();
+
+ return {
+  setTalking(value){
+   robot.userData.talking=value;
+   goldLight.intensity=value?55:35;
+  },
+  destroy(){
+   active=false;observer.disconnect();renderer.dispose();
+  }
+ };
+}
+
+const heroRobot=createRobot("hero3d",.62);
+const callRobot=createRobot("call3d",.9);
+window.mihwarRobots={heroRobot,callRobot};
+</script>
+
 <script>
+(() => {
 "use strict";
+const $=id=>document.getElementById(id);
+const DEFAULT_API="https://mihwar-core.aghdb3315.workers.dev";
+let apiUrl=localStorage.getItem("mihwar_api")||DEFAULT_API;
+let conversation=[];
+let busy=false;
+let callActive=false;
+let muted=false;
+let recognition=null;
+let finalTranscript="";
+let shouldListen=false;
+let voices=[];
 
-/* إعدادات الاتصال */
-const DEFAULT_API = "https://mihwar-core.aghdb3315.workers.dev";
-const API_STORAGE_KEY = "mihwar_ai_worker_url";
-const CHAT_STORAGE_KEY = "mihwar_ai_conversations_v1";
-const SYSTEM_PROMPT = "أنت مِحور، المساعد الذكي الرسمي لمنظومة MIHWAR AI. مؤسس المنظومة هو بشار البحري. العبارة الرسمية: «مِحور هو وجه المنظومة، وبشار البحري هو مؤسسها.» أجب بالعربية الواضحة ما لم يطلب المستخدم غير ذلك. كن دقيقاً وعملياً ومنظماً. ساعد في البرمجة والتصميم والتعليم والبحث والأعمال والوسائط والصوت. عند طلب البرمجة قدم حلولاً كاملة وواضحة. لا تدّع تنفيذ إجراء لم تنفذه.";
+$("apiUrl").value=apiUrl;
 
-const $ = id => document.getElementById(id);
-const getApi = () => (localStorage.getItem(API_STORAGE_KEY) || DEFAULT_API).trim().replace(/\/+$/, "");
-let conversations = [];
-let activeId = null;
-let currentService = "المساعد العام";
-let sending = false;
-
-/* إعداد التعرف الصوتي */
-const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
-let speechRecognition = null;
-let isListening = false;
-let voiceFinalText = "";
-let voiceRequestSent = false;
-let voiceStopTimer = null;
-
-function makeId() {
-  return "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+function toast(text){
+ const el=$("toast");el.textContent=text;el.style.display="block";
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>el.style.display="none",2800);
 }
 
-function activeConversation() {
-  return conversations.find(item => item.id === activeId) || null;
+function navigate(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(page).classList.add("active");
+ document.querySelectorAll("[data-page]").forEach(b=>
+  b.classList.toggle("active",b.dataset.page===page)
+ );
+ const titles={
+  home:"الرئيسية",voice:"المحادثة الصوتية",chat:"المحادثة النصية",
+  assistants:"المساعدون",about:"حول المنظومة",settings:"الإعدادات"
+ };
+ $("pageTitle").textContent=titles[page]||"MIHWAR AI";
+ if(page!=="voice"&&callActive) stopCall();
 }
 
-function saveConversations() {
-  try {
-    conversations = conversations.slice(0, 60);
-    localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(conversations));
-  } catch (error) {
-    console.warn("تعذر حفظ المحادثات محلياً:", error);
+document.querySelectorAll("[data-page]").forEach(b=>
+ b.addEventListener("click",()=>navigate(b.dataset.page))
+);
+document.querySelectorAll("[data-goto]").forEach(b=>
+ b.addEventListener("click",()=>navigate(b.dataset.goto))
+);
+$("goVoice").addEventListener("click",()=>navigate("voice"));
+
+function setConnection(text){$("connectionText").textContent=text}
+function setCallStatus(text){$("callStatus").textContent=text}
+
+function addMessage(text,role){
+ const row=document.createElement("div");
+ row.className="message "+role;
+ const bubble=document.createElement("div");
+ bubble.className="bubble";bubble.textContent=text;
+ const label=document.createElement("span");
+ label.className="msg-label";label.textContent=role==="user"?"أنت":"مِحور";
+ row.append(bubble,label);$("messages").appendChild(row);
+ $("messages").scrollTop=$("messages").scrollHeight;
+ return row;
+}
+
+function extractReply(data){
+ if(typeof data==="string")return data;
+ return data?.response||data?.reply||data?.message||
+ data?.output_text||data?.result?.response||
+ data?.choices?.[0]?.message?.content||
+ data?.output?.[0]?.content?.[0]?.text||"";
+}
+
+function speak(text){
+ if(muted||!window.speechSynthesis)return;
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(text);
+ utterance.lang="ar";
+ utterance.rate=.94;
+ utterance.pitch=.92;
+ const arabicVoice=voices.find(v=>v.lang.startsWith("ar"));
+ if(arabicVoice)utterance.voice=arabicVoice;
+ utterance.onstart=()=>{
+  $("soundBars").classList.add("active");
+  window.mihwarRobots?.callRobot?.setTalking(true);
+  if(callActive)setCallStatus("مِحور يتحدث إليك الآن...");
+ };
+ utterance.onend=()=>{
+  $("soundBars").classList.remove("active");
+  window.mihwarRobots?.callRobot?.setTalking(false);
+  if(callActive){
+   setCallStatus("مِحور انتهى من الرد. يمكنك التحدث الآن.");
+   if(shouldListen)startListening();
   }
+ };
+ utterance.onerror=()=>{
+  $("soundBars").classList.remove("active");
+  window.mihwarRobots?.callRobot?.setTalking(false);
+ };
+ window.speechSynthesis.speak(utterance);
 }
 
-function createConversation() {
-  const item = {
-    id: makeId(),
-    title: "محادثة جديدة",
-    service: "المساعد العام",
-    messages: [],
-    createdAt: Date.now(),
-    updatedAt: Date.now()
-  };
-  conversations.unshift(item);
-  activeId = item.id;
-  currentService = item.service;
-  saveConversations();
-  renderAll();
-  return item;
+function setBusy(value){
+ busy=value;
+ setConnection(value?"مِحور يعالج رسالتك":"جاهز");
+ $("sendBtn").disabled=value;
 }
 
-function loadConversations() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || "[]");
-    conversations = Array.isArray(stored) ? stored : [];
-  } catch (error) {
-    conversations = [];
-  }
-  conversations = conversations.filter(item =>
-    item && typeof item.id === "string" && Array.isArray(item.messages)
-  );
-  if (conversations.length) {
-    activeId = conversations[0].id;
-    currentService = conversations[0].service || "المساعد العام";
-  } else {
-    const first = {
-      id: makeId(), title: "محادثة جديدة", service: "المساعد العام",
-      messages: [], createdAt: Date.now(), updatedAt: Date.now()
-    };
-    conversations = [first];
-    activeId = first.id;
-  }
-}
-
-function renderMessages() {
-  const box = $("messages");
-  const conversation = activeConversation();
-  box.replaceChildren();
-
-  if (!conversation || conversation.messages.length === 0) {
-    const welcome = document.createElement("div");
-    welcome.className = "welcome";
-    welcome.innerHTML = '<div class="welcome-mark">M</div><b class="gold-text">أهلاً بك، أنا مِحور</b><p>اكتب رسالتك أو اضغط زر التحدث وابدأ الكلام.</p>';
-    box.appendChild(welcome);
-  } else {
-    conversation.messages.forEach(message => appendMessage(message.role, message.content, false));
-  }
-
-  $("chatSubtitle").textContent = conversation && conversation.title !== "محادثة جديدة"
-    ? (conversation.service || "المساعد العام") + " · " + conversation.title
-    : "المساعد الذكي · محادثة جديدة";
-  $("currentService").textContent = conversation?.service || currentService;
-  box.scrollTop = box.scrollHeight;
-}
-
-function appendMessage(role, content, scroll = true) {
-  const box = $("messages");
-  box.querySelector(".welcome")?.remove();
-
-  const message = document.createElement("div");
-  message.className = "message " + (role === "user" ? "user" : "assistant");
-
-  const body = document.createElement("div");
-  body.textContent = String(content);
-
-  const meta = document.createElement("span");
-  meta.className = "meta";
-  meta.textContent = role === "user" ? "أنت" : "مِحور";
-
-  message.append(body, meta);
-  box.appendChild(message);
-  if (scroll) box.scrollTop = box.scrollHeight;
-}
-
-function renderHistory() {
-  const list = $("historyList");
-  list.replaceChildren();
-
-  if (!conversations.length) {
-    list.textContent = "لا توجد محادثات محفوظة.";
-    return;
-  }
-
-  conversations.slice(0, 20).forEach(conversation => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = conversation.title || "محادثة جديدة";
-    button.title = button.textContent;
-    button.style.borderColor = conversation.id === activeId ? "var(--gold)" : "";
-    button.addEventListener("click", () => {
-      activeId = conversation.id;
-      currentService = conversation.service || "المساعد العام";
-      renderAll();
-      showPage("chat");
-    });
-    list.appendChild(button);
+async function requestMihwar(text,voiceMode=false){
+ text=String(text||"").trim();
+ if(!text||busy)return;
+ if(!voiceMode)addMessage(text,"user");
+ conversation.push({role:"user",content:text});
+ setBusy(true);
+ let loading=null;
+ if(!voiceMode)loading=addMessage("مِحور يفكر الآن...","ai");
+ else{
+  $("transcript").textContent="أنت: "+text;
+  setCallStatus("يتم إرسال كلامك إلى مِحور...");
+ }
+ try{
+  const response=await fetch(apiUrl.replace(/\/+$/,"")+"/api/chat",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({messages:conversation.slice(-20)})
   });
-}
-
-function renderAll() {
-  renderMessages();
-  renderHistory();
-  $("chatCount").textContent = String(conversations.length);
-}
-
-function showPage(name) {
-  document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
-  const target = $("page-" + name);
-  if (target) target.classList.add("active");
-
-  document.querySelectorAll(".nav button").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === name);
-  });
-
-  const titles = {
-    home: "الرئيسية",
-    chat: "محادثة مِحور",
-    specialists: "المساعدون المتخصصون",
-    about: "حول المنظومة",
-    settings: "الإعدادات"
-  };
-  $("pageTitle").textContent = titles[name] || "MIHWAR AI";
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function openService(service) {
-  currentService = service;
-  let conversation = activeConversation();
-  if (!conversation) conversation = createConversation();
-  conversation.service = service;
-  saveConversations();
-  renderAll();
-  showPage("chat");
-}
-
-function newConversation() {
-  createConversation();
-  showPage("chat");
-}
-
-function clearCurrentChat() {
-  const conversation = activeConversation();
-  if (!conversation) return;
-  if (!window.confirm("هل تريد مسح رسائل هذه المحادثة؟")) return;
-  conversation.messages = [];
-  conversation.title = "محادثة جديدة";
-  conversation.updatedAt = Date.now();
-  saveConversations();
-  renderAll();
-}
-
-async function requestAssistantReply(conversation) {
-  const recentMessages = conversation.messages.slice(-14).map(message => ({
-    role: message.role,
-    content: message.content
-  }));
-
-  const response = await fetch(getApi() + "/api/chat", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      messages: [
-        {
-          role: "system",
-          content: SYSTEM_PROMPT + "\nالمجال الحالي: " + (conversation.service || currentService)
-        },
-        ...recentMessages
-      ]
-    })
-  });
-
-  const raw = await response.text();
+  const raw=await response.text();
   let data;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    throw new Error("استجابة الخادم ليست بصيغة JSON صحيحة.");
+  try{data=JSON.parse(raw)}catch{data=raw}
+  if(!response.ok){
+   throw new Error(typeof data==="object"?
+    (data.error||data.message||"خطأ HTTP "+response.status):
+    "خطأ HTTP "+response.status);
   }
-
-  if (!response.ok) {
-    throw new Error(data.error || data.message || data.details || ("HTTP " + response.status));
-  }
-
-  const answer = data.response || data.reply || data.message || data.output_text;
-  if (typeof answer !== "string" || !answer.trim()) {
-    throw new Error("لم يصل رد نصي من MIHWAR CORE.");
-  }
-  return answer.trim();
+  const reply=extractReply(data);
+  if(!reply)throw new Error("الخادم لم يُرجع نصاً معروفاً.");
+  conversation.push({role:"assistant",content:reply});
+  localStorage.setItem("mihwar_conversation",JSON.stringify(conversation));
+  if(loading)loading.querySelector(".bubble").textContent=reply;
+  if(voiceMode){
+   $("transcript").textContent="مِحور: "+reply;
+   speak(reply);
+  }else addMessage(reply,"ai");
+ }catch(error){
+  const message="تعذر الاتصال بالنواة: "+error.message;
+  if(loading)loading.querySelector(".bubble").textContent=message;
+  else $("transcript").textContent=message;
+  setCallStatus(message);
+  console.error(error);
+ }finally{
+  setBusy(false);
+ }
 }
 
-async function sendMessage(textOverride = null) {
-  if (sending) return;
+$("sendBtn").addEventListener("click",()=>{
+ const value=$("messageInput").value.trim();
+ if(!value)return;
+ $("messageInput").value="";
+ requestMihwar(value,false);
+});
+$("messageInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("sendBtn").click()}
+});
+$("messageInput").addEventListener("input",function(){
+ this.style.height="47px";
+ this.style.height=Math.min(this.scrollHeight,120)+"px";
+});
 
-  const input = $("messageInput");
-  const text = String(textOverride === null ? input.value : textOverride).trim();
-  if (!text) return;
+function setupRecognition(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){
+  $("callBtn").disabled=true;
+  $("callStatus").textContent="التعرف الصوتي غير مدعوم. افتح الموقع في Chrome.";
+  return;
+ }
+ recognition=new SR();
+ recognition.lang="ar-YE";
+ recognition.continuous=false;
+ recognition.interimResults=true;
 
-  let conversation = activeConversation();
-  if (!conversation) conversation = createConversation();
+ recognition.onstart=()=>{
+  $("callState").textContent="● يستمع إليك";
+  $("callState").style.color="var(--green)";
+  setCallStatus("تحدث الآن... سأرسل كلامك بعد انتهاء التعرف عليه.");
+  $("soundBars").classList.add("active");
+ };
 
-  if (!navigator.onLine) {
-    appendMessage("assistant", "لا يوجد اتصال بالإنترنت. تحقق من الاتصال ثم أعد المحاولة.");
-    return;
+ recognition.onresult=e=>{
+  let interim="";
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   const part=e.results[i][0].transcript;
+   if(e.results[i].isFinal)finalTranscript+=part+" ";
+   else interim+=part;
   }
+  $("transcript").textContent="أنت: "+(finalTranscript+interim).trim();
+ };
 
-  conversation.messages.push({ role: "user", content: text, time: Date.now() });
-  if (conversation.title === "محادثة جديدة") {
-    conversation.title = text.length > 38 ? text.slice(0, 38) + "…" : text;
+ recognition.onerror=e=>{
+  if(e.error!=="no-speech"&&e.error!=="aborted"){
+   setCallStatus("حدثت مشكلة في الميكروفون: "+e.error);
   }
-  conversation.updatedAt = Date.now();
-  input.value = "";
-  saveConversations();
-  appendMessage("user", text);
-  renderHistory();
+ };
 
-  sending = true;
-  $("sendButton").disabled = true;
-  $("voiceButton").disabled = true;
-
-  const typing = document.createElement("div");
-  typing.className = "message assistant";
-  typing.id = "typingMessage";
-  typing.textContent = "مِحور يجهز الرد…";
-  $("messages").appendChild(typing);
-
-  try {
-    const answer = await requestAssistantReply(conversation);
-    conversation.messages.push({ role: "assistant", content: answer, time: Date.now() });
-    conversation.updatedAt = Date.now();
-    saveConversations();
-    $("typingMessage")?.remove();
-    appendMessage("assistant", answer);
-    renderHistory();
-  } catch (error) {
-    $("typingMessage")?.remove();
-    appendMessage("assistant", "تعذر الحصول على رد من MIHWAR CORE: " + (error.message || "خطأ غير معروف"));
-  } finally {
-    sending = false;
-    $("sendButton").disabled = false;
-    $("voiceButton").disabled = false;
-    $("chatCount").textContent = String(conversations.length);
+ recognition.onend=async()=>{
+  $("soundBars").classList.remove("active");
+  $("callState").textContent=callActive?"● الاتصال نشط":"● جاهز للاتصال";
+  const text=finalTranscript.trim();
+  finalTranscript="";
+  if(!callActive)return;
+  if(text){
+   shouldListen=false;
+   await requestMihwar(text,true);
+  }else if(shouldListen&&!busy){
+   setCallStatus("لم ألتقط كلاماً واضحاً. حاول مرة أخرى.");
   }
+ };
+
 }
 
-/* زر صوت واحد: يبدأ الاستماع، ثم يرسل الكلام تلقائياً عند انتهاء التعرف */
-function setVoiceUI(listening, statusText) {
-  isListening = listening;
-  $("voiceButton").classList.toggle("listening", listening);
-  $("voiceButtonText").textContent = listening ? "جارٍ الاستماع… اضغط للإيقاف" : "تحدث إلى مِحور";
-  $("voiceStatus").textContent = statusText;
-  $("voiceButton").setAttribute("aria-pressed", listening ? "true" : "false");
+function startListening(){
+ if(!recognition||!callActive||busy)return;
+ if(window.speechSynthesis)window.speechSynthesis.cancel();
+ finalTranscript="";
+ try{recognition.start()}catch(e){
+  setCallStatus("الميكروفون قيد الاستخدام. حاول بعد لحظة.");
+ }
 }
 
-function setupSpeechRecognition() {
-  if (!SpeechRecognitionAPI) {
-    $("voiceButton").disabled = true;
-    setVoiceUI(false, "التعرف الصوتي غير مدعوم هنا. افتح الموقع في Chrome عبر HTTPS.");
-    return;
+function startCall(){
+ if(!recognition){toast("التعرف الصوتي غير متاح في هذا المتصفح");return}
+ if(callActive)return;
+ callActive=true;shouldListen=true;
+ $("callBtn").textContent="🎙";
+ $("callBtn").title="إعادة الاستماع";
+ $("endBtn").disabled=false;
+ $("callState").textContent="● الاتصال نشط";
+ setCallStatus("تم بدء المحادثة. تحدث مع مِحور.");
+ startListening();
+}
+
+function stopCall(){
+ callActive=false;shouldListen=false;
+ if(recognition){
+  try{recognition.stop()}catch(e){}
+ }
+ if(window.speechSynthesis)window.speechSynthesis.cancel();
+ $("callBtn").textContent="☎";
+ $("callBtn").title="ابدأ الاتصال";
+ $("callState").textContent="● انتهت المكالمة";
+ $("callState").style.color="var(--muted)";
+ $("soundBars").classList.remove("active");
+ window.mihwarRobots?.callRobot?.setTalking(false);
+ setCallStatus("انتهى الاتصال. اضغط زر الاتصال للبدء مجدداً.");
+}
+
+$("callBtn").addEventListener("click",()=>{
+ if(!callActive)startCall();
+ else{
+  shouldListen=true;
+  startListening();
+ }
+});
+$("endBtn").addEventListener("click",stopCall);
+
+$("muteBtn").addEventListener("click",()=>{
+ muted=!muted;
+ $("muteBtn").textContent=muted?"🔇":"🔊";
+ if(muted&&window.speechSynthesis)window.speechSynthesis.cancel();
+ toast(muted?"تم كتم صوت الردود":"تم تفعيل صوت الردود");
+});
+
+$("saveApi").addEventListener("click",()=>{
+ const value=$("apiUrl").value.trim().replace(/\/+$/,"");
+ try{
+  const url=new URL(value);
+  if(!["https:","http:"].includes(url.protocol))throw new Error();
+  apiUrl=value;localStorage.setItem("mihwar_api",value);
+  toast("تم حفظ رابط النواة");
+ }catch(e){toast("الرابط غير صحيح")}
+});
+
+$("testApi").addEventListener("click",async()=>{
+ $("testResult").textContent="جاري الاختبار...";
+ try{
+  const res=await fetch(apiUrl.replace(/\/+$/,"")+"/api/health");
+  if(!res.ok)throw new Error("HTTP "+res.status);
+  $("testResult").textContent="تم الوصول إلى الخادم";
+  $("testResult").style.color="var(--green)";
+ }catch(e){
+  $("testResult").textContent="تعذر الاتصال: "+e.message;
+  $("testResult").style.color="var(--red)";
+ }
+});
+
+$("testVoice").addEventListener("click",()=>{
+ speak("مرحباً، أنا مِحور البحري، المساعد الذكي لمنظومة MIHWAR AI.");
+});
+
+$("newChat").addEventListener("click",()=>{
+ conversation=[];
+ $("messages").innerHTML="";
+ addMessage("بدأنا محادثة جديدة. كيف يمكنني مساعدتك؟","ai");
+ localStorage.removeItem("mihwar_conversation");
+ navigate("chat");
+});
+
+function restore(){
+ try{
+  const saved=JSON.parse(localStorage.getItem("mihwar_conversation")||"[]");
+  if(!Array.isArray(saved))return;
+  conversation=saved;
+  if(saved.length){
+   $("messages").innerHTML="";
+   saved.forEach(m=>{
+    if(m.role==="user")addMessage(m.content,"user");
+    if(m.role==="assistant")addMessage(m.content,"ai");
+   });
   }
-
-  speechRecognition = new SpeechRecognitionAPI();
-  speechRecognition.lang = "ar-YE";
-  speechRecognition.continuous = false;
-  speechRecognition.interimResults = true;
-  speechRecognition.maxAlternatives = 1;
-
-  speechRecognition.onstart = () => {
-    voiceFinalText = "";
-    voiceRequestSent = false;
-    setVoiceUI(true, "أنا أستمع إليك الآن… توقف عن الكلام وسيتم الإرسال تلقائياً.");
-  };
-
-  speechRecognition.onresult = event => {
-    let interim = "";
-    for (let index = event.resultIndex; index < event.results.length; index++) {
-      const result = event.results[index];
-      const transcript = result[0] && result[0].transcript ? result[0].transcript : "";
-      if (result.isFinal) voiceFinalText += transcript + " ";
-      else interim += transcript;
-    }
-    if (interim) $("voiceStatus").textContent = "أسمعك: " + interim;
-  };
-
-  speechRecognition.onerror = event => {
-    clearTimeout(voiceStopTimer);
-    setVoiceUI(false, event.error === "not-allowed"
-      ? "لم تسمح باستخدام الميكروفون. فعّل الإذن من إعدادات المتصفح."
-      : "تعذر التقاط الصوت (" + event.error + "). حاول مرة أخرى.");
-  };
-
-  speechRecognition.onend = async () => {
-    clearTimeout(voiceStopTimer);
-    const spokenText = voiceFinalText.trim();
-    setVoiceUI(false, "انتهى الاستماع.");
-
-    if (spokenText && !voiceRequestSent) {
-      voiceRequestSent = true;
-      $("voiceStatus").textContent = "تم التقاط كلامك، جارٍ إرساله إلى مِحور…";
-      await sendMessage(spokenText);
-      $("voiceStatus").textContent = "وصل الرد. اضغط زر التحدث إذا أردت إرسال رسالة صوتية أخرى.";
-    } else if (!spokenText) {
-      $("voiceStatus").textContent = "لم ألتقط كلاماً واضحاً. اضغط الزر وحاول مرة أخرى.";
-    }
-  };
+ }catch(e){console.warn(e)}
 }
 
-function toggleVoice() {
-  if (!speechRecognition) {
-    setVoiceUI(false, "التعرف الصوتي غير متاح في هذا المتصفح. استخدم Chrome.");
-    return;
-  }
-  if (sending) return;
-
-  if (isListening) {
-    try {
-      speechRecognition.stop();
-      $("voiceStatus").textContent = "جارٍ إنهاء التسجيل وإرسال ما التقطته…";
-    } catch (error) {
-      setVoiceUI(false, "تعذر إيقاف الاستماع. حاول مجدداً.");
-    }
-    return;
-  }
-
-  try {
-    voiceFinalText = "";
-    voiceRequestSent = false;
-    speechRecognition.start();
-  } catch (error) {
-    setVoiceUI(false, "تعذر تشغيل الميكروفون. انتظر لحظة ثم حاول مجدداً.");
-  }
+if(window.speechSynthesis){
+ voices=window.speechSynthesis.getVoices();
+ window.speechSynthesis.onvoiceschanged=()=>{
+  voices=window.speechSynthesis.getVoices();
+ };
 }
-
-async function checkConnection() {
-  try {
-    const response = await fetch(getApi() + "/api/health", { cache: "no-store" });
-    const data = await response.json();
-    const ok = response.ok && data.ok === true;
-    $("sideDot").classList.toggle("off", !ok);
-    $("sideStatus").textContent = ok ? "MIHWAR CORE متصل" : "تعذر الاتصال بـ CORE";
-    $("homeStatus").textContent = ok ? "النواة المركزية متصلة وجاهزة." : "النواة المركزية غير متصلة حالياً.";
-  } catch (error) {
-    $("sideDot").classList.add("off");
-    $("sideStatus").textContent = "تعذر الاتصال بـ CORE";
-    $("homeStatus").textContent = "تعذر الوصول إلى الخادم. تحقق من الاتصال.";
-  }
-}
-
-function saveApiUrl() {
-  const value = $("apiUrl").value.trim();
-  if (!value) {
-    localStorage.removeItem(API_STORAGE_KEY);
-    $("apiUrl").value = DEFAULT_API;
-    $("testResult").textContent = "تمت استعادة رابط الخادم الافتراضي.";
-    return;
-  }
-  try {
-    const url = new URL(value);
-    if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("استخدم رابط HTTP أو HTTPS.");
-    localStorage.setItem(API_STORAGE_KEY, value.replace(/\/+$/, ""));
-    $("testResult").textContent = "تم حفظ رابط الخادم.";
-    checkConnection();
-  } catch (error) {
-    $("testResult").textContent = "الرابط غير صالح: " + error.message;
-  }
-}
-
-async function testApi() {
-  $("testResult").textContent = "جارٍ اختبار الاتصال…";
-  try {
-    const response = await fetch(getApi() + "/api/health", { cache: "no-store" });
-    const data = await response.json();
-    if (!response.ok || data.ok !== true) throw new Error("الخادم لم يؤكد الجاهزية.");
-    $("testResult").textContent = "نجح الاتصال. MIHWAR CORE يعمل.";
-    checkConnection();
-  } catch (error) {
-    $("testResult").textContent = "فشل الاتصال: " + error.message;
-  }
-}
-
-function exportChats() {
-  const blob = new Blob([JSON.stringify(conversations, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = "mihwar-conversations.json";
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  URL.revokeObjectURL(url);
-}
-
-function deleteAllChats() {
-  if (!confirm("سيتم حذف جميع المحادثات المحفوظة على هذا الجهاز. هل تريد المتابعة؟")) return;
-  conversations = [];
-  localStorage.removeItem(CHAT_STORAGE_KEY);
-  createConversation();
-}
-
-function init() {
-  loadConversations();
-  renderAll();
-  $("apiUrl").value = getApi();
-  setupSpeechRecognition();
-  checkConnection();
-
-  document.querySelectorAll("[data-page]").forEach(button => {
-    button.addEventListener("click", () => showPage(button.dataset.page));
-  });
-  document.querySelectorAll("[data-go]").forEach(button => {
-    button.addEventListener("click", () => showPage(button.dataset.go));
-  });
-  document.querySelectorAll("[data-service]").forEach(button => {
-    button.addEventListener("click", () => openService(button.dataset.service));
-  });
-
-  $("newTop").addEventListener("click", newConversation);
-  $("sendButton").addEventListener("click", () => sendMessage());
-  $("voiceButton").addEventListener("click", toggleVoice);
-  $("clearChat").addEventListener("click", clearCurrentChat);
-  $("saveApi").addEventListener("click", saveApiUrl);
-  $("testApi").addEventListener("click", testApi);
-  $("exportChats").addEventListener("click", exportChats);
-  $("deleteChats").addEventListener("click", deleteAllChats);
-
-  $("messageInput").addEventListener("keydown", event => {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      sendMessage();
-    }
-  });
-}
-document.addEventListener("DOMContentLoaded", init);
+setupRecognition();
+restore();
+})();
 </script>
 </body>
 </html>
