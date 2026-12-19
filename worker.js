@@ -287,6 +287,60 @@ export default {
       }, 200, request);
     }
 
+if (path === "/api/transcribe") {
+  if (request.method !== "POST") {
+    return json({ error: "Method not allowed" }, 405, request);
+  }
+
+  if (!env.AI) {
+    return json({ error: "خدمة Workers AI غير مفعّلة." }, 503, request);
+  }
+
+  try {
+    const form = await request.formData();
+    const audio = form.get("audio");
+
+    if (!audio || typeof audio.arrayBuffer !== "function" || audio.size === 0) {
+      return json({ error: "لم يصل تسجيل صوتي صالح." }, 400, request);
+    }
+
+    if (audio.size > 6 * 1024 * 1024) {
+      return json({ error: "التسجيل طويل جداً. حاول التحدث بجمل أقصر." }, 413, request);
+    }
+
+    const bytes = new Uint8Array(await audio.arrayBuffer());
+    let binary = "";
+
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+
+    const result = await env.AI.run("@cf/openai/whisper-large-v3-turbo", {
+      audio: btoa(binary),
+      task: "transcribe",
+      language: "ar",
+      vad_filter: true,
+      condition_on_previous_text: false
+    });
+
+    const transcript = typeof result?.text === "string"
+      ? result.text.trim()
+      : "";
+
+    return json({
+      ok: true,
+      text: transcript,
+      service: "MIHWAR VOICE / WHISPER"
+    }, 200, request);
+
+  } catch (error) {
+    return json({
+      error: "تعذر تحويل التسجيل إلى نص.",
+      details: error?.message || "Unknown transcription error"
+    }, 502, request);
+  }
+}
+
     // استقبال المحادثات
     if (path === "/api/chat") {
       if (request.method !== "POST") {
