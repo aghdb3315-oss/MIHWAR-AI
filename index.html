@@ -61,10 +61,12 @@ const DEFAULT_API = "https://mihwar-core.aghdb3315.workers.dev";
 let api = localStorage.getItem("mihwar_api") || DEFAULT_API;
 let history = [];
 let busy = false, callActive = false, muted = false, speaking = false;
-let recognition = null, recognitionRunning = false, recognitionStarting = false;
-let finalText = "", restartTimer = null, voices = [], noSpeechCount = 0;
-let currentSpecial = "CORE", lastFatalError = "", callGeneration = 0;
-let voiceReplyPending = false;
+let restartTimer = null, voices = [], noSpeechCount = 0;
+let currentSpecial = "CORE", callGeneration = 0;
+let micStream = null, audioContext = null, analyser = null;
+let mediaRecorder = null, audioChunks = [], meterFrame = 0;
+let voiceDetected = false, lastVoiceAt = 0, recordingStartedAt = 0;
+let discardRecording = false, captureBusy = false;
 $("apiUrl").value = api;
 
 function toast(message){const el=$("toast");el.textContent=message;el.style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display="none",3500)}
@@ -82,21 +84,196 @@ $("message").oninput=function(){this.style.height="47px";this.style.height=Math.
 function loadVoices(){if(window.speechSynthesis)voices=speechSynthesis.getVoices()}
 function getArabicVoice(){return voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith("ar"))||null}
 function setCallStatus(status,state){$("callStatus").textContent=status;$("callState").textContent="● "+state}
-function stopRecognition(){clearTimeout(restartTimer);if(recognition&&(recognitionRunning||recognitionStarting)){try{recognition.abort()}catch(e){}}recognitionRunning=false;recognitionStarting=false}
-function speak(text){if(!callActive)return;clearTimeout(restartTimer);if(muted||!window.speechSynthesis){speaking=false;scheduleListening(700);return}stopRecognition();const generation=callGeneration;speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(String(text));utterance.lang="ar-SA";utterance.rate=.95;utterance.pitch=1;const arabicVoice=getArabicVoice();if(arabicVoice)utterance.voice=arabicVoice;utterance.onstart=()=>{if(!callActive||generation!==callGeneration)return;speaking=true;$("wave").classList.add("active");setCallStatus("مِحور يتحدث إليك الآن...","مِحور يتحدث")};utterance.onend=()=>{if(generation!==callGeneration)return;speaking=false;$("wave").classList.remove("active");if(callActive){setCallStatus("يمكنك التحدث الآن.","يستمع إليك");scheduleListening(700)}};utterance.onerror=event=>{if(generation!==callGeneration)return;speaking=false;$("wave").classList.remove("active");if(callActive){setCallStatus("تعذر تشغيل الصوت: "+event.error,"مشكلة في الصوت");scheduleListening(1200)}};speaking=true;try{speechSynthesis.speak(utterance)}catch(e){speaking=false;setCallStatus("تعذر تشغيل الصوت على الجهاز.","مشكلة في الصوت");scheduleListening(1200)}}
-function greeting(){speak("مرحباً، أنا مِحور البحري. أتحدث إليك الآن، كيف يمكنني مساعدتك؟")}
-function setupRecognition(){const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SpeechRecognition){$("call").disabled=true;$("callStatus").textContent="التعرف الصوتي غير مدعوم في هذا المتصفح. افتح المنظومة في Google Chrome.";return}recognition=new SpeechRecognition();recognition.lang="ar-SA";recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
-recognition.onstart=()=>{recognitionStarting=false;recognitionRunning=true;$("wave").classList.add("active");setCallStatus("تحدث الآن، أنا أستمع إليك.","يستمع إليك")};
-recognition.onresult=event=>{let interim="";for(let i=event.resultIndex;i<event.results.length;i++){const result=event.results[i],phrase=result[0].transcript.trim();if(result.isFinal&&phrase)finalText+=phrase+" ";else if(phrase)interim+=phrase+" "}const visible=(finalText+interim).trim();if(visible){$("transcript").textContent="أنت: "+visible;$("callStatus").textContent="أستمع إلى كلامك..."}};
-recognition.onnomatch=()=>{$("callStatus").textContent="لم أتمكن من فهم الكلام. حاول مرة أخرى."};
-recognition.onerror=event=>{const error=event.error;if(error==="aborted")return;const messages={"not-allowed":"لم يُسمح باستخدام الميكروفون. راجع أذونات Chrome.","service-not-allowed":"خدمة التعرف الصوتي غير مسموحة.","audio-capture":"لم أتمكن من الوصول إلى الميكروفون.","network":"تعذر الاتصال بخدمة التعرف الصوتي. تحقق من الاتصال.","no-speech":"لم ألتقط كلاماً.","language-not-supported":"خدمة التعرف لا تدعم اللغة المطلوبة."};const message=messages[error]||"حدث خطأ في التعرف الصوتي: "+error;if(error!=="no-speech"){lastFatalError=message;clearTimeout(restartTimer)}$("callStatus").textContent=message;$("callState").textContent="● مشكلة في الاستماع"};
-recognition.onend=()=>{recognitionRunning=false;recognitionStarting=false;$("wave").classList.remove("active");if(!callActive)return;const text=finalText.trim();finalText="";if(text){noSpeechCount=0;lastFatalError="";$("transcript").textContent="أنت: "+text;setCallStatus("جاري إرسال كلامك إلى مِحور...","معالجة الكلام");ask(text,true);return}if(speaking||busy)return;if(lastFatalError){setCallStatus(lastFatalError,"تعذر الاستماع");lastFatalError="";return}noSpeechCount++;if(noSpeechCount>=3){setCallStatus("لم ألتقط كلاماً بعد عدة محاولات. اضغط زر الاتصال لإعادة الاستماع.","بانتظار المحاولة");return}setCallStatus("لم ألتقط كلاماً. سأحاول الاستماع مجدداً.","إعادة الاستماع");scheduleListening(1800)};
+
+function stopAudioCapture(discard=true){
+  cancelAnimationFrame(meterFrame);
+  meterFrame=0;
+  if(mediaRecorder&&mediaRecorder.state!=="inactive"){
+    discardRecording=discard;
+    try{mediaRecorder.stop()}catch(e){}
+  }
+  if(discard)audioChunks=[];
+  captureBusy=false;
+  $("wave").classList.remove("active");
 }
-function scheduleListening(delay=900){clearTimeout(restartTimer);if(!callActive||busy||speaking||recognitionRunning||recognitionStarting)return;restartTimer=setTimeout(startListening,delay)}
-function startListening(){if(!callActive||!recognition||busy||speaking||recognitionRunning||recognitionStarting)return;clearTimeout(restartTimer);finalText="";recognitionStarting=true;$("callStatus").textContent="جاري تفعيل الميكروفون...";try{recognition.start()}catch(e){recognitionStarting=false;setCallStatus("تعذر تشغيل الاستماع. اضغط زر الاتصال للمحاولة مجدداً.","جاهز للمحاولة")}}
-function startCall(){if(!recognition){toast("التعرف الصوتي غير متاح في هذا المتصفح.");return}if(!window.isSecureContext){toast("يجب فتح المنظومة باستخدام HTTPS.");return}if(callActive)return;callActive=true;muted=false;noSpeechCount=0;lastFatalError="";callGeneration++;$("mute").textContent="🔊";$("call").textContent="🎙";$("transcript").textContent="مِحور يستعد للترحيب بك...";$("wave").classList.remove("active");setCallStatus("مِحور يرحب بك...","بدء المكالمة");greeting()}
-function endCall(){callActive=false;callGeneration++;speaking=false;listening=false;recognitionRunning=false;recognitionStarting=false;finalText="";noSpeechCount=0;clearTimeout(restartTimer);if(recognition){try{recognition.abort()}catch(e){}}if(window.speechSynthesis)speechSynthesis.cancel();$("call").textContent="☎";$("callState").textContent="● انتهت المكالمة";$("wave").classList.remove("active");$("callStatus").textContent="انتهت المكالمة. يمكنك الاتصال مجدداً."}
-$("call").onclick=()=>{if(!callActive){startCall();return}if(!recognitionRunning&&!recognitionStarting&&!busy&&!speaking){noSpeechCount=0;lastFatalError="";startListening()}else toast("المكالمة تعمل حالياً.")};
+function releaseMicrophone(){
+  stopAudioCapture(true);
+  if(micStream){micStream.getTracks().forEach(track=>track.stop());micStream=null}
+  if(audioContext){try{audioContext.close()}catch(e){}audioContext=null}
+  analyser=null;
+}
+function chooseAudioType(){
+  if(!window.MediaRecorder)return "";
+  const types=["audio/webm;codecs=opus","audio/webm","audio/mp4"];
+  return types.find(type=>MediaRecorder.isTypeSupported(type))||"";
+}
+async function ensureMicrophone(){
+  if(micStream&&micStream.getAudioTracks().some(track=>track.readyState==="live"))return;
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("المتصفح لا يتيح الوصول إلى الميكروفون. افتح الموقع في Chrome عبر HTTPS.");
+  micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)throw new Error("معالجة الصوت غير مدعومة في هذا المتصفح.");
+  audioContext=new AudioCtx();
+  if(audioContext.state==="suspended")await audioContext.resume();
+  analyser=audioContext.createAnalyser();
+  analyser.fftSize=1024;
+  audioContext.createMediaStreamSource(micStream).connect(analyser);
+  const silentGain=audioContext.createGain();
+  silentGain.gain.value=0;
+  analyser.connect(silentGain);
+  silentGain.connect(audioContext.destination);
+}
+function scheduleListening(delay=900){
+  clearTimeout(restartTimer);
+  if(!callActive||busy||speaking||captureBusy)return;
+  restartTimer=setTimeout(startListening,delay);
+}
+async function startListening(){
+  if(!callActive||busy||speaking||captureBusy)return;
+  clearTimeout(restartTimer);
+  try{
+    setCallStatus("جاري تفعيل الميكروفون...","تجهيز الميكروفون");
+    await ensureMicrophone();
+    if(!callActive)return;
+    const mimeType=chooseAudioType();
+    mediaRecorder=mimeType?new MediaRecorder(micStream,{mimeType}):new MediaRecorder(micStream);
+    audioChunks=[];
+    discardRecording=false;
+    voiceDetected=false;
+    lastVoiceAt=0;
+    recordingStartedAt=Date.now();
+    captureBusy=true;
+    mediaRecorder.ondataavailable=event=>{if(event.data&&event.data.size>0)audioChunks.push(event.data)};
+    mediaRecorder.onerror=()=>{
+      captureBusy=false;
+      if(callActive){setCallStatus("حدث خطأ أثناء تسجيل الصوت. سأعيد المحاولة.","خطأ في التسجيل");scheduleListening(1800)}
+    };
+    mediaRecorder.onstop=async()=>{
+      const wasDiscarded=discardRecording;
+      const chunks=audioChunks.slice();
+      audioChunks=[];
+      captureBusy=false;
+      cancelAnimationFrame(meterFrame);
+      meterFrame=0;
+      $("wave").classList.remove("active");
+      if(wasDiscarded||!callActive)return;
+      if(!voiceDetected||!chunks.length){
+        noSpeechCount++;
+        setCallStatus("لم ألتقط كلاماً واضحاً. تحدث بعد ظهور مؤشر الاستماع.","لم يصل صوت");
+        scheduleListening(1300);
+        return;
+      }
+      const blob=new Blob(chunks,{type:mediaRecorder?.mimeType||"audio/webm"});
+      if(!blob.size){setCallStatus("التسجيل فارغ. سأحاول مجدداً.","تجهيز الاستماع");scheduleListening(1200);return}
+      await transcribeAudio(blob);
+    };
+    mediaRecorder.start(250);
+    $("wave").classList.add("active");
+    setCallStatus("تحدث الآن. سأرسل كلامك عند توقفك عن الحديث.","يستمع إليك");
+    const samples=new Uint8Array(analyser.fftSize);
+    const monitor=()=>{
+      if(!callActive||!captureBusy||!mediaRecorder||mediaRecorder.state!=="recording")return;
+      analyser.getByteTimeDomainData(samples);
+      let sum=0;
+      for(let i=0;i<samples.length;i++){const value=(samples[i]-128)/128;sum+=value*value}
+      const rms=Math.sqrt(sum/samples.length);
+      const now=Date.now();
+      if(rms>0.028){voiceDetected=true;lastVoiceAt=now}
+      const elapsed=now-recordingStartedAt;
+      if((voiceDetected&&now-lastVoiceAt>1250)||elapsed>14000||(!voiceDetected&&elapsed>12000)){
+        if(mediaRecorder.state==="recording")mediaRecorder.stop();
+        return;
+      }
+      meterFrame=requestAnimationFrame(monitor);
+    };
+    meterFrame=requestAnimationFrame(monitor);
+  }catch(error){
+    captureBusy=false;
+    const message=error?.name==="NotAllowedError"?"لم يسمح النظام بالميكروفون. تحقق من إذن Chrome.":error?.message||"تعذر بدء تسجيل الصوت.";
+    setCallStatus(message,"تعذر تشغيل الميكروفون");
+    $("callState").textContent="● مشكلة في الميكروفون";
+    scheduleListening(2500);
+  }
+}
+async function transcribeAudio(blob){
+  if(!callActive)return;
+  setCallStatus("أحوّل كلامك إلى نص عربي...","تحويل الصوت إلى نص");
+  $("transcript").textContent="جارٍ التعرف على كلامك...";
+  try{
+    const form=new FormData();
+    const extension=blob.type.includes("mp4")?"m4a":"webm";
+    form.append("audio",blob,"mihwar-voice."+extension);
+    const response=await fetch(api.replace(/\/+$/,"")+"/api/transcribe",{method:"POST",body:form});
+    const raw=await response.text();
+    let data={};try{data=JSON.parse(raw)}catch(e){data={error:raw}}
+    if(!response.ok)throw new Error(data.error||data.details||"HTTP "+response.status);
+    const text=String(data.text||"").trim();
+    if(!text){
+      noSpeechCount++;
+      setCallStatus("لم أتعرف على كلمات واضحة. حاول التحدث بصوت أوضح.","لم يتم التعرف");
+      scheduleListening(1300);
+      return;
+    }
+    noSpeechCount=0;
+    $("transcript").textContent="أنت: "+text;
+    setCallStatus("وصل كلامك إلى مِحور...","إرسال إلى النواة");
+    await ask(text,true);
+  }catch(error){
+    $("transcript").textContent="تعذر تحويل الصوت: "+error.message;
+    setCallStatus("تعذر تحويل التسجيل. تحقق من اتصال النواة.","خطأ في التحويل");
+    scheduleListening(2500);
+  }
+}
+function speak(text){
+  if(!callActive)return;
+  clearTimeout(restartTimer);
+  stopAudioCapture(true);
+  if(muted||!window.speechSynthesis){speaking=false;scheduleListening(700);return}
+  const generation=callGeneration;
+  speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(String(text));
+  utterance.lang="ar-SA";utterance.rate=.95;utterance.pitch=1;
+  const arabicVoice=getArabicVoice();if(arabicVoice)utterance.voice=arabicVoice;
+  utterance.onstart=()=>{
+    if(!callActive||generation!==callGeneration)return;
+    speaking=true;$("wave").classList.add("active");
+    setCallStatus("مِحور يتحدث إليك الآن...","مِحور يتحدث");
+  };
+  utterance.onend=()=>{
+    if(generation!==callGeneration)return;
+    speaking=false;$("wave").classList.remove("active");
+    if(callActive){setCallStatus("يمكنك التحدث الآن.","يستمع إليك");scheduleListening(700)}
+  };
+  utterance.onerror=event=>{
+    if(generation!==callGeneration)return;
+    speaking=false;$("wave").classList.remove("active");
+    if(callActive){setCallStatus("تعذر تشغيل الصوت: "+event.error,"مشكلة في الصوت");scheduleListening(1200)}
+  };
+  speaking=true;
+  try{speechSynthesis.speak(utterance)}
+  catch(e){speaking=false;setCallStatus("تعذر تشغيل الصوت على الجهاز.","مشكلة في الصوت");scheduleListening(1200)}
+}
+function greeting(){speak("مرحباً، أنا مِحور البحري. أتحدث إليك الآن، كيف يمكنني مساعدتك؟")}
+function startCall(){
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast("تسجيل الصوت غير مدعوم. افتح المنظومة في Google Chrome.");return}
+  if(!window.isSecureContext){toast("يجب فتح المنظومة باستخدام HTTPS.");return}
+  if(callActive)return;
+  callActive=true;muted=false;noSpeechCount=0;callGeneration++;
+  $("mute").textContent="🔊";$("call").textContent="🎙";
+  $("transcript").textContent="مِحور يستعد للترحيب بك...";
+  $("wave").classList.remove("active");
+  setCallStatus("مِحور يرحب بك...","بدء المكالمة");
+  greeting();
+}
+function endCall(){
+  callActive=false;callGeneration++;speaking=false;noSpeechCount=0;
+  clearTimeout(restartTimer);releaseMicrophone();
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  $("call").textContent="☎";$("callState").textContent="● انتهت المكالمة";
+  $("wave").classList.remove("active");
+  $("callStatus").textContent="انتهت المكالمة. يمكنك الاتصال مجدداً.";
+}
+$("call").onclick=()=>{if(!callActive){startCall();return}if(!captureBusy&&!busy&&!speaking){noSpeechCount=0;startListening()}else toast("المكالمة تعمل حالياً.")};
 $("hangup").onclick=endCall;
 $("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"🔇":"🔊";if(muted&&window.speechSynthesis){speechSynthesis.cancel();speaking=false;$("wave").classList.remove("active");if(callActive)scheduleListening(500)}toast(muted?"تم كتم صوت مِحور":"تم تفعيل صوت مِحور")};
 document.querySelectorAll("[data-special]").forEach(button=>button.onclick=()=>{currentSpecial=button.dataset.special;history=[];$("messages").innerHTML="";addMessage("أهلاً بك في "+currentSpecial+". أنا مِحور، كيف يمكنني مساعدتك؟","ai");go("chat")});
@@ -107,7 +284,7 @@ $("testVoice").onclick=()=>{if(!window.speechSynthesis){toast("النطق الص
 $("filePicker").onchange=()=>{$("fileList").textContent=Array.from($("filePicker").files).map(file=>file.name+" — "+Math.round(file.size/1024)+" KB").join(" | ")};
 if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 try{const saved=JSON.parse(localStorage.getItem("mihwar_history")||"[]");if(Array.isArray(saved)){history=saved;if(saved.length){$("messages").innerHTML="";saved.forEach(message=>{if(message.role==="user")addMessage(message.content,"user");else if(message.role==="assistant")addMessage(message.content,"ai")})}}}catch(e){history=[]}
-setupRecognition();
+
 })();
 </script>
 </body>
